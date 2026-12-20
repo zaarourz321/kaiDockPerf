@@ -80,6 +80,17 @@ int main(void){
     profile.mode=DockPerfMode_HandheldPlus;assert(R_SUCCEEDED(serviceDispatchIn(&overlay,3,profile)));
     assert(client_status(&c,&status)&&status.report_op==0&&status.report_perf==1);
     DockPerfModuleReport hooks={.process_id=90,.kind=DockPerfReport_Hooks,.done_mask=1};
+    hooks.scan_flags=DockPerfScan_Present;
+    hooks.unresolved_mask=2;
+    hooks.last_address=0x123456789ULL;
+    assert(dp_dispatch(&core,33,&hooks,sizeof(hooks),&r,&bytes)==DpOk);
+    assert(core.module_report.unresolved_mask==2&&core.module_report.last_address==0x123456789ULL);
+    // Already installed v3 modules may still send the old 40-byte prefix.
+    assert(dp_dispatch(&core,33,&hooks,40,&r,&bytes)==DpOk);
+    assert(!core.module_report.scan_flags&&!core.module_report.last_address);
+    assert(dp_dispatch(&core,33,&hooks,41,&r,&bytes)==DpOk);
+    assert(!core.module_report.scan_flags&&!core.module_report.last_address);
+    assert(dp_dispatch(&core,33,&hooks,39,&r,&bytes)==DpBadInput);
     assert(dp_dispatch(&core,33,&hooks,sizeof(hooks),&r,&bytes)==DpOk);
     assert(client_status(&c,&status)&&(status.flags&DockPerfStatus_Live));
     hooks.done_mask=0;

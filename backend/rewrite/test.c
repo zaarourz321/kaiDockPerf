@@ -209,6 +209,33 @@ static void storage_tests(void) {
     fclose(f);
     char version[16];snprintf(version,sizeof(version),"v=%u",DP_VERSION);
     assert(strstr(line, version)&&strstr(line,"pid=")&&strstr(line,"reg_pid="));
+    // The diagnostic report must trigger logging without a flag/PID change.
+    c.module_report = (DockPerfModuleReport){.kind=DockPerfReport_Hooks, .modules=3,
+        .tables=2, .relocations=40, .scan_flags=DockPerfScan_Present};
+    const char *reasons[] = {"no-matching-mode-imports", "sdk-original-unresolved", "hook-write-failed"};
+    for (unsigned i=0;i<3;i++) {
+        if (i==1) { c.module_report.found_mask=1; c.module_report.unresolved_mask=1; }
+        if (i==2) {
+            c.module_report.failed_mask=1; c.module_report.last_rc=0x1359;
+            c.module_report.last_address=0x123456789ULL;
+            c.module_report.scan_flags|=DockPerfScan_BadSlot;
+        }
+        size=c.log.sd_size;
+        dp_log(&store,&c,3+i);
+        assert(c.log.sd_size>size&&!c.log.lost);
+        f=fopen(DP_LOG,"r"); assert(f);
+        bool reason=false, address=false, rc=false, symbol=false;
+        while(fgets(line,sizeof(line),f)) {
+            if(strstr(line,reasons[i])) reason=true;
+            if(strstr(line,"last_address=0x0000000123456789")) address=true;
+            if(strstr(line,"last_rc=0x00001359")) rc=true;
+            if(strstr(line,"hook oe.GetOperationMode found=")) symbol=true;
+        }
+        fclose(f);
+        assert(reason&&symbol);
+        if(i==2) assert(address&&rc);
+        size=c.log.sd_size; dp_log(&store,&c,6+i); assert(c.log.sd_size==size);
+    }
     unlink(DP_CONFIG);
     unlink(DP_HISTORY);
     unlink(DP_LOG);

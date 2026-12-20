@@ -101,12 +101,65 @@ void dp_history_record(DpStore *s, const DpSample *sample) {
             s->last_pid = sample->pid;
     }
 }
+static bool hook_log(FILE *f, const DpCore *c) {
+    const DockPerfModuleReport *r = &c->module_report;
+    if (r->kind != DockPerfReport_Hooks)
+        return true;
+    bool extended = (r->scan_flags & DockPerfScan_Present) != 0;
+    const char *reason = r->done_mask ? "installed" :
+        !extended ? "legacy-report-reinstall-module-for-details" :
+        !r->modules ? "no-code-modules" :
+        !r->tables ? "no-readable-relocation-tables" :
+        !r->found_mask ? "no-matching-mode-imports" :
+        r->failed_mask ? "hook-write-failed" :
+        r->unresolved_mask ? "sdk-original-unresolved" : "no-hooks-installed";
+    bool ok = fprintf(f, "hooks reason=%s module_version=%u build=", reason,
+                      c->registration.module_version) >= 0;
+    for (unsigned i = 0; i < sizeof(c->registration.build_id); i++)
+        if (fprintf(f, "%02x", c->registration.build_id[i]) < 0) ok = false;
+    if (fprintf(f, " modules=%u tables=%u relocations=%u slots=%u\n",
+                r->modules, r->tables, r->relocations, r->slots) < 0) ok = false;
+    if (fprintf(f, "hooks found=%08X installed=%08X write_failed=%08X unresolved=%08X code_write=%08X\n",
+                r->found_mask, r->done_mask, r->failed_mask, r->unresolved_mask, r->method_mask) < 0)
+        ok = false;
+    if (fprintf(f, "hooks scan_flags=%08X last_rc=0x%08X last_address=0x%016llX\n",
+                r->scan_flags, r->last_rc, (unsigned long long)r->last_address) < 0) ok = false;
+    static const struct { uint32_t flag; const char *name; } scans[] = {
+        {DockPerfScan_NoModules, "no-code-modules"},
+        {DockPerfScan_ModuleLimit, "module-scan-limit-reached"},
+        {DockPerfScan_BadDynamic, "invalid-or-unterminated-dynamic-table"},
+        {DockPerfScan_NoSymbols, "module-missing-symbol-table"},
+        {DockPerfScan_NoStrings, "module-missing-string-table"},
+        {DockPerfScan_BadSymbols, "unreadable-symbol-table"},
+        {DockPerfScan_BadStrings, "unreadable-string-table"},
+        {DockPerfScan_NoRelocations, "module-has-no-rela-import-tables"},
+        {DockPerfScan_BadRelocations, "unreadable-or-malformed-relocation-table"},
+        {DockPerfScan_BadSymbolIndex, "invalid-import-symbol-index"},
+        {DockPerfScan_BadSlot, "unreadable-or-unaligned-import-slot"},
+    };
+    for (unsigned i = 0; i < sizeof(scans) / sizeof(scans[0]); i++)
+        if ((r->scan_flags & scans[i].flag) && fprintf(f, "hooks scan=%s\n", scans[i].name) < 0)
+            ok = false;
+    static const char *names[DockPerfHook_Count] = {
+        "oe.GetOperationMode", "oe.GetPerformanceMode", "oe.TryPopNotificationMessage",
+        "oe.PopNotificationMessage", "apm.GetPerformanceMode",
+        "oe.SetOperationModeChangedNotificationEnabled", "oe.SetPerformanceModeChangedNotificationEnabled"
+    };
+    for (unsigned i = 0; i < DockPerfHook_Count; i++) {
+        uint32_t bit = 1u << i;
+        if (fprintf(f, "hook %s found=%u installed=%u write_failed=%u unresolved=%u\n",
+                    names[i], !!(r->found_mask & bit), !!(r->done_mask & bit),
+                    !!(r->failed_mask & bit), !!(r->unresolved_mask & bit)) < 0) ok = false;
+    }
+    return ok;
+}
 void dp_log(DpStore *s, DpCore *c, uint64_t now) {
     if (!c->settings.global.log)
         return;
     uint64_t reg_pid = c->registered ? c->registration.process_id : 0;
     if (s->logged && s->flags == c->status.flags && s->logged_pid == c->sample.pid &&
         s->logged_registration == reg_pid && s->logged_program == c->status.program_id &&
+        !memcmp(&s->logged_report, &c->module_report, sizeof(s->logged_report)) &&
         now - s->last_log < 60000)
         return;
     struct stat info;
@@ -123,6 +176,9 @@ void dp_log(DpStore *s, DpCore *c, uint64_t now) {
                 (unsigned long long)(c->registered ? c->registration.process_id : 0), c->status.flags,
                 c->status.mode, c->status.report_op, c->status.report_perf, c->sample.focus.reason);
     bool ok = written >= 0;
+    // Written by the existing disk worker, never by game hooks or the IPC lock.
+    // Reports are logged even when they arrive without a status-flag change.
+    if (!hook_log(f, c)) ok = false;
     if (fclose(f) != 0)
         ok = false;
     if (!ok) {
@@ -136,5 +192,6 @@ void dp_log(DpStore *s, DpCore *c, uint64_t now) {
     s->logged_registration = reg_pid;
     s->logged_program = c->status.program_id;
     s->flags = c->status.flags;
+    s->logged_report = c->module_report;
     s->logged = true;
 }

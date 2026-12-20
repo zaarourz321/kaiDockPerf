@@ -321,11 +321,18 @@ typedef struct {
 static bool write_slot(HookContext *context, u64 slot, u64 value, int hook)
 {
     MemoryInfo info;
+    if ((slot & 7) || !readable(slot, sizeof(value))) {
+        context->report.scan_flags |= DockPerfScan_BadSlot;
+        context->report.last_address = slot;
+        context->report.last_rc = MAKERESULT(Module_Libnx, LibnxError_BadInput);
+        return false;
+    }
     const bool writable = query(slot, &info) && (info.perm & Perm_W);
     const bool direct = context->method == DockPerfHookMethod_Slot ||
                         (context->method == DockPerfHookMethod_Auto && writable);
     if (direct) {
         if (!writable) {
+            context->report.last_address = slot;
             context->report.last_rc = MAKERESULT(Module_Libnx, LibnxError_BadInput);
             return false;
         }
@@ -335,6 +342,7 @@ static bool write_slot(HookContext *context, u64 slot, u64 value, int hook)
     const KaihenCodeWrite write = { .address = slot, .size = sizeof(value) };
     const Result rc = kaihenWriteCode(context->ro, &write, 1, &value, sizeof(value), NULL);
     if (R_FAILED(rc)) {
+        context->report.last_address = slot;
         context->report.last_rc = rc;
         return false;
     }
@@ -361,14 +369,24 @@ static bool name_is(const SymbolTables *tables, u32 offset, const char *symbol)
 static void hook_relocations(HookContext *context, const CodeModule *module, u64 table, u64 size,
                              const SymbolTables *tables, u32 wanted_mask)
 {
-    if (!table || !size || !readable(table, size))
+    if (!table || !size)
         return;
+    if (size % sizeof(ElfRela) || !readable(table, size)) {
+        context->report.scan_flags |= DockPerfScan_BadRelocations;
+        return;
+    }
+    context->report.tables++;
     const ElfRela *rela = (const ElfRela *)table;
     for (u64 i = 0; i < size / sizeof(ElfRela); i++) {
+        context->report.relocations++;
         const u32 type = (u32)rela[i].info;
         const u32 index = (u32)(rela[i].info >> 32);
-        if ((type != ELF_JUMP_SLOT && type != ELF_GLOB_DAT) || !index || index >= tables->symbol_count)
+        if (type != ELF_JUMP_SLOT && type != ELF_GLOB_DAT)
             continue;
+        if (!index || index >= tables->symbol_count) {
+            context->report.scan_flags |= DockPerfScan_BadSymbolIndex;
+            continue;
+        }
         // Only imports: a module's references to a function it defines (the SDK's own) stay.
         const ElfSym *symbol = &tables->symbols[index];
         if (symbol->section)
@@ -377,8 +395,10 @@ static void hook_relocations(HookContext *context, const CodeModule *module, u64
             if (!(wanted_mask & (1u << h)) || !name_is(tables, symbol->name, hooks[h].symbol))
                 continue;
             context->report.found_mask |= 1u << h;
-            if (!hooks[h].original)
+            if (!hooks[h].original) {
+                context->report.unresolved_mask |= 1u << h;
                 break;
+            }
             if (write_slot(context, module->base + rela[i].offset, (u64)hooks[h].hook, h)) {
                 context->report.done_mask |= 1u << h;
                 context->report.slots++;
@@ -394,7 +414,11 @@ static void hook_module(HookContext *context, const CodeModule *module, u32 want
     const Mod0 *mod0 = (const Mod0 *)module->mod0;
     const ElfDyn *dyn = (const ElfDyn *)(module->mod0 + (s64)mod0->dynamic);
     u64 jmprel = 0, pltrelsz = 0, rela = 0, relasz = 0, symtab = 0, strtab = 0, strsz = 0;
-    for (int i = 0; i < 512 && readable((u64)&dyn[i], sizeof(ElfDyn)) && dyn[i].tag; i++) {
+    bool terminated = false;
+    for (int i = 0; i < 512; i++) {
+        if (!readable((u64)&dyn[i], sizeof(ElfDyn)))
+            break;
+        if (!dyn[i].tag) { terminated = true; break; }
         switch (dyn[i].tag) {
             case 23: jmprel = resolve(module, dyn[i].value); break;
             case 2: pltrelsz = dyn[i].value; break;
@@ -406,8 +430,13 @@ static void hook_module(HookContext *context, const CodeModule *module, u32 want
             default: break;
         }
     }
-    if (!symtab || !strtab)
+    if (!terminated) {
+        context->report.scan_flags |= DockPerfScan_BadDynamic;
         return;
+    }
+    if (!symtab) context->report.scan_flags |= DockPerfScan_NoSymbols;
+    if (!strtab) context->report.scan_flags |= DockPerfScan_NoStrings;
+    if (!symtab || !strtab) return;
     // The tables are bounded by their memory regions, and the strings also by DT_STRSZ.
     const u64 strings_span = readable_span(strtab);
     const SymbolTables tables = {
@@ -416,8 +445,12 @@ static void hook_module(HookContext *context, const CodeModule *module, u32 want
         .strings = (const char *)strtab,
         .strings_size = strsz && strsz < strings_span ? strsz : strings_span,
     };
+    if (!tables.symbol_count) context->report.scan_flags |= DockPerfScan_BadSymbols;
+    if (!tables.strings_size) context->report.scan_flags |= DockPerfScan_BadStrings;
     if (!tables.symbol_count || !tables.strings_size)
         return;
+    if ((!jmprel || !pltrelsz) && (!rela || !relasz))
+        context->report.scan_flags |= DockPerfScan_NoRelocations;
     hook_relocations(context, module, jmprel, pltrelsz, &tables, wanted_mask);
     hook_relocations(context, module, rela, relasz, &tables, wanted_mask);
 }
@@ -501,7 +534,9 @@ __attribute__((visibility("hidden"))) void dockperfHookInit(void)
     }
 
     HookContext context = { .ro = &ro, .method = reply.hook_method, .report = { .process_id = process_id,
-                                                                                  .kind = DockPerfReport_Hooks } };
+                            .kind = DockPerfReport_Hooks, .scan_flags = DockPerfScan_Present } };
+    if (!module_count) context.report.scan_flags |= DockPerfScan_NoModules;
+    if (module_count == MAX_CODE_MODULES) context.report.scan_flags |= DockPerfScan_ModuleLimit;
     if (dockperf_session_enabled(&reply)) {
         fill_hooks();
         const u64 self = (u64)__module_start;

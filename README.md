@@ -4,7 +4,7 @@ A fork of [skyerday/kaiDockPerf](https://github.com/skyerday/kaiDockPerf), origi
 
 This Switch 2 homebrew plugin lets supported games query a selected System, Docked, Handheld or Handheld+ mode. Use the graphical NRO to configure defaults, game profiles and module loading, or use the UltraHand-compatible overlay while playing. **SkyOC owns the clock rates**: this fork does not write CPU/GPU/memory clocks or wait for a target frequency.
 
-The latest working snapshot is backend **v16**, NRO **3.2.2**, game-side module **v3**, and overlay **3.2.2**, with the overlay's Plugin Start/Stop feature removed.
+The current diagnostic build is backend **v17**, NRO **3.2.3**, game-side module **v3** with extended hook reports, and overlay **3.2.3**, with the overlay's Plugin Start/Stop feature removed. Its host tests pass; console verification of this diagnostic update is pending.
 
 ## Download and installation
 
@@ -45,6 +45,14 @@ Settings: /kaihen/config/dockperf.ini. History: /kaihen/config/dockperf-seen.ini
 
 See [CHANGELOG.md](CHANGELOG.md) for the final snapshot scope. The original README is preserved in [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md); its original clock-hold behavior and old paths are historical, not this fork's current instructions.
 
+## Hook failure diagnostics
+
+After updating the NSO and NRO, restart kaiHEN, use NRO → Module to install the updated embedded module, then fully close and relaunch the affected game. Existing running games retain the old module. Logging must be enabled (`[global] log = 1` in `/kaihen/config/dockperf.ini`, enabled by default).
+
+Reproduce the failure and read `/kaihen/logs/dockperf.log` or the NRO Activity log. Send the `v=17` status line and following `hooks` / `hook` lines. They include the Program ID, Build ID, module version, modules/tables/relocations visited, matching/installed/failed/unresolved masks, each SDK function's result, scan warnings, and the last failed write's result/address. The summary distinguishes missing imports, missing readable relocation tables, unresolved SDK originals and write failures. Scan warnings aggregate all scanned modules, including modules that may legitimately have no imports; they are not automatically fatal. Mixed failures are visible in the masks and per-function lines even when the summary names one cause.
+
+Old modules remain accepted, including CMIF padding. Their reports are labeled `legacy-report-reinstall-module-for-details`. Diagnostics do not add signature scans, speculative code patches or retry loops. This build identifies the failure; it does not claim to fix an unobserved game-specific incompatibility.
+
 ## Build and tests
 
 Clone recursively so the pinned kaiHEN dependency is present:
@@ -58,7 +66,7 @@ Use the ounce-devkit Docker image:
 
 Or build, test and package only the three deliverables:
 
-    sh tools/release.sh v16
+    sh tools/release.sh v17
 
 The submodule pins kaiHEN to 8469ea96a3d8e48794cde96dbea1d62619b32053. The vendored libultrahand source is documented in [DEPENDENCIES.md](DEPENDENCIES.md). Build scripts use repository-relative paths; no sibling workspace checkout or unpublished kaiHEN reload changes are required.
 

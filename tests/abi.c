@@ -17,7 +17,8 @@ _Static_assert(offsetof(DockPerfStatus, flags) == 40, "status flags offset");
 _Static_assert(sizeof(DockPerfFocusStatus) == 64, "focus snapshot");
 _Static_assert(sizeof(DockPerfModuleRegistration) == 40, "registration");
 _Static_assert(sizeof(DockPerfModuleReply) == 20, "module reply");
-_Static_assert(sizeof(DockPerfModuleReport) == 40, "module report");
+_Static_assert(sizeof(DockPerfModuleReport) == 64, "extended module report");
+_Static_assert(offsetof(DockPerfModuleReport, unresolved_mask) == 40, "legacy report prefix");
 _Static_assert(offsetof(DockPerfMailbox, command) == 8, "mailbox command");
 _Static_assert(sizeof(DockPerfMailbox) == 68, "mailbox");
 int main(void) { puts("Existing NRO/overlay/module ABI checks passed"); }

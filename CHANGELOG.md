@@ -1,4 +1,11 @@
-# Final fork snapshot
+# v17 hook diagnostics (NRO/overlay 3.2.3)
+
+- Extend the game module's hook report with unresolved SDK imports, relocation-table/entry counts, scan warnings and last failed write address. Keep the original 40-byte prefix compatible, including padded IPC requests.
+- Write hook reasons, individual SDK-function masks, Build ID and error/address details to the existing Activity log. Log late-arriving reports without waiting for status flags to change; retain the existing worker/IPC separation.
+- Guard malformed relocation tables and unreadable/unaligned import slots before writes.
+- Host tests cover diagnostic output, same-status report changes, legacy/padded reports and rejection of truncated reports. No claim of a game-specific hook fix until console logs identify the cause.
+
+# Initial fork snapshot
 
 One downstream commit on main preserves the upstream history and includes the final working DockPerf code, rather than the intermediate experimental builds.
 

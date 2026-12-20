@@ -328,7 +328,13 @@ DpError dp_dispatch(DpCore *c, uint32_t cmd, const void *input, size_t length, v
         return reply(out, size, &rpl, sizeof(rpl));
     }
     case DockPerfCommand_ModuleReport: {
-        READ(DockPerfModuleReport, r);
+        // Old installed modules send only the original prefix. Never inherit
+        // extension bytes from a previous game's report.
+        DockPerfModuleReport r = {0};
+        if (length < 40)
+            return DpBadInput;
+        // CMIF may append alignment padding after the legacy payload.
+        memcpy(&r, input, length >= sizeof(r) ? sizeof(r) : 40);
         if (!c->registered || r.process_id != c->registration.process_id)
             return DpNotFound;
         c->module_report = r;

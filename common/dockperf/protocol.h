@@ -209,7 +209,28 @@ typedef struct {
     uint32_t method_mask; // bit per hook: 1 when written through kaihenWriteCode
     uint32_t last_rc;     // last failure
     uint32_t slots;       // import slots rewritten
+    // Optional diagnostic extension. The original 40-byte prefix is unchanged.
+    uint32_t unresolved_mask; // matching imports whose weak SDK original is NULL
+    uint32_t tables;          // readable relocation tables visited
+    uint32_t relocations;     // relocation entries examined
+    uint32_t scan_flags;      // DockPerfScan_*, Present distinguishes old modules
+    uint64_t last_address;    // last failed write/invalid relocation address
 } DockPerfModuleReport;
+
+enum {
+    DockPerfScan_NoModules = 1u << 0,
+    DockPerfScan_ModuleLimit = 1u << 1,
+    DockPerfScan_BadDynamic = 1u << 2,
+    DockPerfScan_NoSymbols = 1u << 3,
+    DockPerfScan_NoStrings = 1u << 4,
+    DockPerfScan_BadSymbols = 1u << 5,
+    DockPerfScan_BadStrings = 1u << 6,
+    DockPerfScan_NoRelocations = 1u << 7,
+    DockPerfScan_BadRelocations = 1u << 8,
+    DockPerfScan_BadSymbolIndex = 1u << 9,
+    DockPerfScan_BadSlot = 1u << 10,
+    DockPerfScan_Present = 1u << 31,
+};
 
 // The hooks, as bits of the masks above.
 enum {

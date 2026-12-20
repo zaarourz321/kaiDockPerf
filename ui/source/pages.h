@@ -1,13 +1,13 @@
 #include "paint.h"
-static const char *const sections[]={"Live status","Game library","Defaults","Module","Activity log"};
+static const char *const sections[]={"Live status","Game library","Defaults","Module","Activity log","Diagnostics"};
 static void bar(const char *title,const char *keys){
     box(0,0,1280,720,0,BG);
     box(0,0,288,650,0,0x101c29);
     for(int j=0;j<3;j++) for(int i=0;i<30;i++)box(33+j*13+(29-i)/3,39+i,9,1,0,j==2?GOLD:MINT);
     label(89,67,193,33,WHITE,"DockPerf");
     label(35,142,220,15,DIM,"WORKSPACE");
-    for(int i=0;i<5;i++){
-        int y=166+68*i;
+    for(int i=0;i<6;i++){
+        int y=166+60*i;
         bool active=i==app.menu_row;
         Ink fg=active?BG:DIM;
         if(active)box(20,y,248,56,12,MINT);
@@ -15,7 +15,7 @@ static void bar(const char *title,const char *keys){
         label(84,y+36,181,22,fg,"%s",sections[i]);
     }
     box(34,553,218,1,0,LINE);
-    label(35,591,228,18,WHITE,"DockPerf   /   3.2.2");
+    label(35,591,228,18,WHITE,"DockPerf   /   3.2.4");
     label(35,621,230,16,DIM,"Switch 2     +     kaiHEN");
     label(330,77,637,38,WHITE,"%s",title);
     bool online=app.client.state==ClientOnline;
@@ -182,6 +182,25 @@ static void draw_log(void){
         label(386,y,855,18,WHITE,"%s",app.log_left<(int)strlen(s)?s+app.log_left:"");
     }
 }
+static void draw_capture(void){
+    bar("Game diagnostics","A   Select        B   Back        Up / Down   Select");
+    DockPerfCaptureStatus s;
+    bool online=client_capture_status(&app.client,&s);
+    static const char *const states[]={"Idle","Waiting for next game","Queued","Scanning modules",
+        "Saving code","Completed","Failed","Cancelled"};
+    label(331,136,905,22,WHITE,"Status    %s",!online?"Install backend v18":s.state<8?states[s.state]:"Unknown");
+    label(331,176,905,18,DIM,"Game    %016llX    /    %.1f MiB saved    /    %u modules",
+        (unsigned long long)s.program_id,s.copied/(1024.*1024.),s.modules);
+    if(s.result) label(331,211,905,18,RED,"Capture error    0x%08X    /    Partial files retained",s.result);
+    row(238,app.capture_row==0,"Capture running game","",MINT);
+    row(295,app.capture_row==1,"Capture next game launch","Recommended",GOLD);
+    row(352,app.capture_row==2,"Cancel capture","",DIM);
+    label(331,420,905,19,WHITE,"Choose next launch, exit this NRO, then launch Zelda normally.");
+    label(331,455,905,18,DIM,"The game's DockPerf module must be installed and enabled.");
+    label(331,490,905,18,DIM,"Leave kaiHEN running. Return here later to check completion.");
+    label(331,538,905,18,MINT,"Files: /kaihen/dumps/dockperf/");
+    label(331,575,905,17,DIM,"Send the completed capture folder and dockperf.log. Code sections only.");
+}
 static void draw(void){
     switch(app.screen){
         case ScreenMenu:draw_menu();break;
@@ -190,6 +209,7 @@ static void draw(void){
         case ScreenEditor:draw_editor();break;
         case ScreenModule:draw_module();break;
         case ScreenLog:draw_log();break;
+        case ScreenCapture:draw_capture();break;
     }
     if(app.message[0])label(330,632,910,17,GOLD,"%s",app.message);
     if(prompt){

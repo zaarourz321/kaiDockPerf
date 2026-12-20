@@ -4,7 +4,7 @@ A fork of [skyerday/kaiDockPerf](https://github.com/skyerday/kaiDockPerf), origi
 
 This Switch 2 homebrew plugin lets supported games query a selected System, Docked, Handheld or Handheld+ mode. Use the graphical NRO to configure defaults, game profiles and module loading, or use the UltraHand-compatible overlay while playing. **SkyOC owns the clock rates**: this fork does not write CPU/GPU/memory clocks or wait for a target frequency.
 
-The current diagnostic build is backend **v17**, NRO **3.2.3**, game-side module **v3** with extended hook reports, and overlay **3.2.3**, with the overlay's Plugin Start/Stop feature removed. Its host tests pass; console verification of this diagnostic update is pending.
+The current diagnostic build is backend **v18**, NRO **3.2.4**, game-side module **v3** with extended hook reports, and overlay **3.2.4**, with the overlay's Plugin Start/Stop feature removed. Its host tests pass; console verification of this diagnostic update is pending.
 
 ## Download and installation
 
@@ -53,6 +53,22 @@ Reproduce the failure and read `/kaihen/logs/dockperf.log` or the NRO Activity l
 
 Old modules remain accepted, including CMIF padding. Their reports are labeled `legacy-report-reinstall-module-for-details`. Diagnostics do not add signature scans, speculative code patches or retry loops. This build identifies the failure; it does not claim to fix an unobserved game-specific incompatibility.
 
+## Capture a game's executable sections
+
+The NRO's **Diagnostics** page can collect the code needed to investigate unsupported hook layouts. It needs the matching v18 NSO, plus the existing game module installed and enabled. Copy the new binaries and restart kaiHEN before arming a capture.
+
+1. Select **Capture next game launch**, confirm, then exit the NRO.
+2. Start the affected game normally, keeping the same kaiHEN session running. The next fresh DockPerf module registration starts a one-shot capture. Rebooting or reloading kaiHEN discards an armed request.
+3. Leave the game running while capture completes. It writes at most 4 MiB per worker cycle; large games can take several minutes and need sufficient free SD space. The normal polling interval still applies.
+4. Open Diagnostics later to check **Completed**. If NRO access keeps the game running, **Capture running game** can also be used directly. Closing the game before completion produces a failed/partial capture.
+5. Send the newest game's entire folder under `/kaihen/dumps/dockperf/`, preferably zipped, together with `/kaihen/logs/dockperf.log`. Captures are named by Program ID, PID, job and collision suffix.
+
+Each folder contains `manifest.txt`, `memory-map.tsv` and raw `module-XX-ADDRESS.bin` segments. These are relocated runtime sections, not installable NSO files or a game package. The manifest preserves base addresses, MOD0/dynamic-table locations, initialized-data boundaries and the main Build ID. Successful captures end with `final_state=5 result=0x00000000`. `.part` files and a missing success footer mean incomplete data; they are retained for diagnosis, never presented as completed segments.
+
+The collector reads initialized module text, read-only data and initialized writable data; it excludes heap and BSS, caps output at 512 MiB, 128 regions and 32 modules, and bounds map queries. It does not freeze or write game memory, so mutable data is a live, non-atomic observation. Capture IO runs outside the IPC lock. Memory-service sessions and process handles close after each bounded batch. Cancellation is handled between batches. Old NRO/overlay commands stay compatible; the new Diagnostics page requires backend v18.
+
+Capture errors `0xD001` (filesystem), `0xD002` (unsupported/malformed layout), `0xD003` (capture limit), `0xD004` (no eligible modules) and `0xD005` (registered game gone) are local diagnostics. Other results are preserved from kaiHEN's memory service. A capture read failure does not enable any speculative hook or patch.
+
 ## Build and tests
 
 Clone recursively so the pinned kaiHEN dependency is present:
@@ -66,7 +82,7 @@ Use the ounce-devkit Docker image:
 
 Or build, test and package only the three deliverables:
 
-    sh tools/release.sh v17
+    sh tools/release.sh v18
 
 The submodule pins kaiHEN to 8469ea96a3d8e48794cde96dbea1d62619b32053. The vendored libultrahand source is documented in [DEPENDENCIES.md](DEPENDENCIES.md). Build scripts use repository-relative paths; no sibling workspace checkout or unpublished kaiHEN reload changes are required.
 

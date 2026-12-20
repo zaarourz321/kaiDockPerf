@@ -36,10 +36,26 @@ typedef enum {
     DockPerfCommand_RefreshMode = 10,
     DockPerfCommand_GetFocusStatus = 11,
     DockPerfCommand_SaveDefaults = 12,
+    DockPerfCommand_CaptureGame = 13,
+    DockPerfCommand_GetCaptureStatus = 14,
+    DockPerfCommand_CancelCapture = 15,
     DockPerfCommand_ModuleRegister = 32,
     DockPerfCommand_ModuleReport = 33,
     DockPerfCommand_ModulePoll = 34,
 } DockPerfCommand;
+
+typedef enum {
+    DockPerfCapture_Idle, DockPerfCapture_Armed, DockPerfCapture_Queued,
+    DockPerfCapture_Scanning, DockPerfCapture_Dumping, DockPerfCapture_Done,
+    DockPerfCapture_Failed, DockPerfCapture_Cancelled
+} DockPerfCaptureState;
+// mode=0: registered running game, mode=1: next fresh module registration.
+typedef struct { uint32_t mode, reserved; uint64_t program_id; } DockPerfCaptureRequest;
+typedef struct {
+    uint64_t program_id, process_id, copied;
+    uint8_t build_id[16];
+    uint32_t state, result, regions, modules, job, mode;
+} DockPerfCaptureStatus;
 
 typedef enum { DockPerfMode_System = 0, DockPerfMode_Docked = 1, DockPerfMode_Handheld = 2, DockPerfMode_HandheldPlus = 3 } DockPerfMode;
 

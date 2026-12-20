@@ -1,6 +1,7 @@
 #include "core.h"
 #include "device.h"
 #include "store.h"
+#include "capture.h"
 #include <kaihen.h>
 #include <kaihen/plugin.h>
 #include <stdlib.h>
@@ -31,6 +32,7 @@ static void serve(Handle stop) {
     static DpDevice device;
     static DpTransport transport;
     static DpStore store;
+    static DpCapture capture;
     dp_history_load(&store);
     uint64_t next_config = 0, force_config = 0;
     uint32_t last_sent_seq = 0;
@@ -131,9 +133,38 @@ static void serve(Handle stop) {
             app.core.log = snapshot.log;
             mutexUnlock(&app.lock);
         }
+        // Capture only runs on this worker. No disk/memory work in IPC or hooks.
+        mutexLock(&app.lock);
+        DockPerfCaptureStatus task=app.core.capture;
+        bool same_game=app.core.registered && app.core.registration.process_id==task.process_id;
+        mutexUnlock(&app.lock);
+        if (capture.status.state==DockPerfCapture_Scanning || capture.status.state==DockPerfCapture_Dumping) {
+            if (task.job!=capture.status.job || task.state==DockPerfCapture_Cancelled)
+                dp_capture_finish(&capture,DockPerfCapture_Cancelled,0);
+        }
+        if (task.state==DockPerfCapture_Queued) {
+            if (app.mounted) dp_capture_begin(&capture,&task);
+            else {
+                capture.status=task;
+                capture.status.state=DockPerfCapture_Failed;
+                capture.status.result=DpCaptureIo;
+            }
+        }
+        if (capture.status.job==task.job &&
+            (capture.status.state==DockPerfCapture_Scanning || capture.status.state==DockPerfCapture_Dumping)) {
+            if (!same_game) dp_capture_finish(&capture,DockPerfCapture_Failed,DpCaptureProcessGone);
+            else dp_capture_device_step(&capture);
+        }
+        mutexLock(&app.lock);
+        if (app.core.capture.job==capture.status.job &&
+            app.core.capture.state!=DockPerfCapture_Cancelled && app.core.capture.state!=DockPerfCapture_Armed)
+            app.core.capture=capture.status;
+        mutexUnlock(&app.lock);
         if (exiting(stop, (s64)interval * 1000000))
             break;
     }
+    if (capture.manifest || capture.part || capture.map)
+        dp_capture_finish(&capture,DockPerfCapture_Cancelled,0);
     mutexLock(&app.lock);
     DpSettings final_settings = app.core.settings;
     bool final_save = app.persist;

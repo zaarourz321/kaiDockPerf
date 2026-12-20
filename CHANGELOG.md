@@ -1,3 +1,11 @@
+# v18 runtime-code capture (NRO/overlay 3.2.4)
+
+- Add an NRO Diagnostics page with Capture running game, Capture next game launch, cancellation, progress and error reporting.
+- Queue a one-shot PID-pinned capture from IPC; collect initialized executable-module sections on the existing backend worker, outside the IPC lock. No game-memory writes or pauses are added.
+- Save raw segments with addresses, MOD0/dynamic metadata, Build ID, memory map and a completion manifest. Exclude heap/BSS and retain incomplete `.part` files on failure/cancellation.
+- Bound output, map/module counts and batch size; close memory-service sessions/process handles after each batch. Old frontend commands and module reports remain compatible.
+- Test exact captured bytes, heap/BSS exclusion, invalid maps, read/IO errors, cancellation, next-launch selection, request roundtrips and no IO in IPC. Console validation remains pending; this adds evidence collection rather than claiming an untested Zelda hook fix.
+
 # v17 hook diagnostics (NRO/overlay 3.2.3)
 
 - Extend the game module's hook report with unresolved SDK imports, relocation-table/entry counts, scan warnings and last failed write address. Keep the original 40-byte prefix compatible, including padded IPC requests.

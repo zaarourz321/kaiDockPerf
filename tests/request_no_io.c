@@ -18,5 +18,9 @@ int main(void){
     assert(request(DockPerfCommand_GetStatus,NULL,0,output,&bytes,&app)==0&&bytes==48);
     g.enabled=1;
     assert(request(DockPerfCommand_SetGlobal,&g,sizeof(g),output,&bytes,&app)==0&&app.revision==2);
+    DockPerfCaptureRequest capture={.mode=1};
+    assert(request(DockPerfCommand_CaptureGame,&capture,sizeof(capture),output,&bytes,&app)==0);
+    assert(request(DockPerfCommand_GetCaptureStatus,NULL,0,output,&bytes,&app)==0&&bytes==64);
+    assert(request(DockPerfCommand_CancelCapture,NULL,0,output,&bytes,&app)==0);
     puts("Actual Mode control request returns without filesystem IO; reads stay available");
 }

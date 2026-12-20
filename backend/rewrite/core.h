@@ -1,7 +1,7 @@
 #pragma once
 #include "settings.h"
 #include <stddef.h>
-#define DP_VERSION 17
+#define DP_VERSION 18
 typedef struct {
     uint64_t time_ms, pid, program;
     uint8_t build[16];
@@ -19,6 +19,8 @@ typedef struct {
     DockPerfLogInfo log;
     DockPerfModuleRegistration registration;
     DockPerfModuleReport module_report;
+    DockPerfCaptureStatus capture;
+    uint64_t capture_ignore_pid;
     DockPerfMailboxCommand command;
     uint64_t registered_at, hen_program;
     uint32_t initial_seq, initial_flags;

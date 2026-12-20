@@ -105,10 +105,38 @@ int main(void){
     assert(R_SUCCEEDED(client_delete_profile(&c,&profile.key)));
     global.enabled=0;assert(R_SUCCEEDED(client_set_global(&c,&global)));
     assert(client_status(&c,&status)&&status.cpu_hz&&status.report_op==255);
+    // The UI only queues work; existing status/IPC remains usable while armed.
+    DockPerfCaptureStatus capture;
+    assert(client_capture_status(&c,&capture)&&capture.state==DockPerfCapture_Idle);
+    assert(R_SUCCEEDED(client_capture(&c,0)));
+    assert(client_capture_status(&c,&capture)&&capture.state==DockPerfCapture_Queued&&capture.process_id==90);
+    assert(R_FAILED(client_capture(&c,1))); // don't overwrite a live job
+    assert(R_SUCCEEDED(client_capture_cancel(&c)));
+    assert(client_capture_status(&c,&capture)&&capture.state==DockPerfCapture_Cancelled);
+    assert(R_SUCCEEDED(client_capture(&c,1)));
+    assert(client_capture_status(&c,&capture)&&capture.state==DockPerfCapture_Armed);
+    assert(dp_dispatch(&core,32,&reg,sizeof(reg),&r,&bytes)==DpOk);
+    assert(core.capture.state==DockPerfCapture_Armed); // same PID is not a fresh launch
+    reg.process_id=91;
+    assert(dp_dispatch(&core,32,&reg,sizeof(reg),&r,&bytes)==DpOk);
+    assert(client_capture_status(&c,&capture)&&capture.state==DockPerfCapture_Queued&&capture.process_id==91);
+    assert(capture.program_id==core.hen_program&&capture.build_id[0]==0xab);
+    assert(R_SUCCEEDED(client_capture_cancel(&c)));
+    // Filtered next-launch capture waits through a different game's registration.
+    DockPerfCaptureRequest filtered={.mode=1,.program_id=0x0400486024DEC000};
+    assert(dp_dispatch(&core,13,&filtered,sizeof(filtered),&r,&bytes)==DpOk);
+    reg.process_id=92;
+    assert(dp_dispatch(&core,32,&reg,sizeof(reg),&r,&bytes)==DpOk);
+    assert(core.capture.state==DockPerfCapture_Armed);
+    core.hen_program=filtered.program_id;reg.process_id=93;
+    assert(dp_dispatch(&core,32,&reg,sizeof(reg),&r,&bytes)==DpOk);
+    assert(core.capture.state==DockPerfCapture_Queued&&core.capture.process_id==93);
+    assert(R_SUCCEEDED(client_capture_cancel(&c)));
     available=false;assert(!client_status(&c,&status)&&c.state==ClientOffline);
     available=true;assert(client_status(&c,&status)&&c.state==ClientOnline);
     sample.identity_valid=true;sample.time_ms+=10000;dp_sample(&core,&sample);
     assert(client_status(&c,&status)&&!status.program_id&&!core.registered);
+    assert(R_FAILED(client_capture(&c,0))); // no stale/unregistered process capture
     client_close(&c);old_version=true;client_open(&c);
     assert(c.state==ClientMismatch&&!client_writable(&c));client_close(&c);
     puts("NRO client / shared overlay transport / backend / v3 module roundtrips passed");

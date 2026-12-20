@@ -41,6 +41,20 @@ bool client_log_info(Client *c, DockPerfLogInfo *out) {
     return c->state == ClientOnline &&
            R_SUCCEEDED(serviceDispatchOut(&c->backend, DockPerfCommand_GetLogInfo, *out));
 }
+bool client_capture_status(Client *c,DockPerfCaptureStatus *out) {
+    memset(out,0,sizeof(*out));
+    return c->state==ClientOnline && c->backend_version>=18 &&
+        R_SUCCEEDED(serviceDispatchOut(&c->backend,DockPerfCommand_GetCaptureStatus,*out));
+}
+Result client_capture(Client *c,uint32_t mode) {
+    if (c->state!=ClientOnline || c->backend_version<18) return ResultReadOnly;
+    DockPerfCaptureRequest r={.mode=mode};
+    return serviceDispatchIn(&c->backend,DockPerfCommand_CaptureGame,r);
+}
+Result client_capture_cancel(Client *c) {
+    if (c->state!=ClientOnline || c->backend_version<18) return ResultReadOnly;
+    return serviceDispatchIn(&c->backend,DockPerfCommand_CancelCapture,(uint32_t){0});
+}
 void client_clock_range(Client *c, int clock, DockPerfClockRange *out) {
     static const u32 caps[] = {DP_CPU_CAP, DP_GPU_CAP, DP_MEM_CAP};
     memset(out, 0, sizeof(*out));

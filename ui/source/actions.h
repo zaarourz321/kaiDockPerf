@@ -39,6 +39,17 @@ static void handle(u64 down){
     }
     app.message[0]=0;
     Editor *e=&app.editor;
+    if(app.screen==ScreenCapture && (down&HidNpadButton_A)){
+        if(!confirmed){
+            confirm_action(app.capture_row==2?"Cancel the capture?":"Save game code to the SD card?",HidNpadButton_A);
+            return;
+        }
+        Result rc=app.capture_row==2?client_capture_cancel(&app.client):client_capture(&app.client,(uint32_t)app.capture_row);
+        if(R_FAILED(rc))say("Capture request failed: 0x%08X. Needs backend v18 and an attached game.",(unsigned)rc);
+        else say(app.capture_row==1?"Armed. Exit this NRO, then launch Zelda. Keep kaiHEN running.":
+                 app.capture_row==0?"Capture queued. You can return to the game.":"Capture cancelled; partial files are retained.");
+        return;
+    }
     if(down&HidNpadButton_Plus){
         if(!confirmed&&app.screen==ScreenEditor&&e->dirty)confirm_action("Discard edits and exit?",HidNpadButton_Plus);
         else quit=true;
@@ -125,7 +136,7 @@ int main(void){
         padUpdate(&pad);u64 down=padGetButtonsDown(&pad);
         handle(down);if(quit)break;
         u64 now=armGetSystemTick();
-        if(first||down||(app.screen==ScreenStatus&&now-last>=armGetSystemTickFreq())){
+        if(first||down||((app.screen==ScreenStatus||app.screen==ScreenCapture)&&now-last>=armGetSystemTickFreq())){
             u32 bytes=0;canvas=(Ink*)framebufferBegin(&fb,&bytes);
             if(!canvas)break;
             pitch=bytes/4;draw();framebufferEnd(&fb);

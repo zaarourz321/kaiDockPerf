@@ -29,7 +29,7 @@ static const char *prompt;
 // The module this frontend installs: hook/build/subsdk, bundled by source/module_blob.s.
 extern const uint8_t dockperf_module_start[], dockperf_module_end[];
 
-typedef enum { ScreenMenu, ScreenStatus, ScreenGames, ScreenEditor, ScreenModule, ScreenLog } Screen;
+typedef enum { ScreenMenu, ScreenStatus, ScreenGames, ScreenEditor, ScreenModule, ScreenLog, ScreenCapture } Screen;
 
 // One field of a profile in the editor. For an exception, -1 means "from [default]".
 enum { FieldMode, FieldNotify, FieldCpu, FieldGpu, FieldMem, FieldBattery, FieldCount };
@@ -50,6 +50,7 @@ typedef struct {
 static struct {
     Screen screen;
     int menu_row;
+    int capture_row;
     Client client;
     DockPerfProfile defaults;
     Game games[GAMES_MAX];
@@ -567,11 +568,11 @@ static void input(u64 down)
     switch (app.screen) {
         case ScreenMenu:
             if (down & HidNpadButton_AnyUp)
-                app.menu_row = (app.menu_row + 4) % 5;
+                app.menu_row = (app.menu_row + 5) % 6;
             if (down & HidNpadButton_AnyDown)
-                app.menu_row = (app.menu_row + 1) % 5;
+                app.menu_row = (app.menu_row + 1) % 6;
             if (down & HidNpadButton_A) {
-                static const Screen targets[] = { ScreenStatus, ScreenGames, ScreenEditor, ScreenModule, ScreenLog };
+                static const Screen targets[] = { ScreenStatus, ScreenGames, ScreenEditor, ScreenModule, ScreenLog, ScreenCapture };
                 if (targets[app.menu_row] == ScreenEditor)
                     open_editor(-1);
                 else
@@ -583,6 +584,11 @@ static void input(u64 down)
         case ScreenStatus:
             if (down & HidNpadButton_B)
                 app.screen = ScreenMenu;
+            break;
+        case ScreenCapture:
+            if (down & HidNpadButton_AnyUp) app.capture_row=(app.capture_row+2)%3;
+            if (down & HidNpadButton_AnyDown) app.capture_row=(app.capture_row+1)%3;
+            if (down & HidNpadButton_B) app.screen=ScreenMenu;
             break;
         case ScreenGames:
             if (app.game_count && (down & HidNpadButton_AnyUp))

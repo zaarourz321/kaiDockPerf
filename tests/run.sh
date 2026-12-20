@@ -11,3 +11,6 @@ cc -std=gnu11 -Wall -Wextra -Werror -fsanitize=address,undefined -Icommon \
 c++ -std=gnu++17 -Wall -Wextra -Werror -fsanitize=address,undefined -Icommon -Iui/source \
   tests/overlay_status.cpp -o "$test_dir/overlay-status"
 "$test_dir/overlay-status"
+cc -std=gnu11 -Wall -Wextra -Werror -fsanitize=address,undefined -Icommon \
+  tests/capture.c backend/rewrite/capture.c -o "$test_dir/capture"
+"$test_dir/capture"

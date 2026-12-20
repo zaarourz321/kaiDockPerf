@@ -7,6 +7,15 @@ static bool nonzero(const uint8_t *p) {
     return memcmp(p, z, 16) != 0;
 }
 static bool focused(DockPerfFocus f) { return f.reason == FocusExact || f.reason == FocusBase; }
+static void capture_registered(DpCore *c,uint64_t program) {
+    if (c->capture.state != DockPerfCapture_Armed || !c->registered || !program ||
+        c->registration.process_id == c->capture_ignore_pid ||
+        (c->capture.program_id && c->capture.program_id != program)) return;
+    c->capture.process_id=c->registration.process_id;
+    c->capture.program_id=program;
+    memcpy(c->capture.build_id,c->registration.build_id,16);
+    c->capture.state=DockPerfCapture_Queued;
+}
 static void command(DpCore *c, uint8_t op, uint8_t perf, uint8_t notify) {
     if (c->command.report_op == op && c->command.report_perf == perf &&
         c->command.notify == notify && c->command.seq)
@@ -191,6 +200,8 @@ void dp_sample(DpCore *c, const DpSample *sample) {
         c->latched = false;
     c->sample = *sample;
     dp_decide(c);
+    if (c->registered && sample->pid==c->registration.process_id)
+        capture_registered(c,sample->program);
 }
 static DpError reply(void *out, size_t *size, const void *data, size_t bytes) {
     if (bytes > 64)
@@ -214,6 +225,32 @@ DpError dp_dispatch(DpCore *c, uint32_t cmd, const void *input, size_t length, v
     }
     case DockPerfCommand_GetStatus:
         return reply(out, size, &c->status, sizeof(c->status));
+    case DockPerfCommand_GetCaptureStatus:
+        return reply(out, size, &c->capture, sizeof(c->capture));
+    case DockPerfCommand_CaptureGame: {
+        READ(DockPerfCaptureRequest, r);
+        if (r.mode > 1 || r.reserved ||
+            (c->capture.state >= DockPerfCapture_Armed && c->capture.state <= DockPerfCapture_Dumping))
+            return DpBadInput;
+        if (!r.mode && (!c->registered || !c->status.program_id ||
+            (r.program_id && r.program_id != c->status.program_id)))
+            return DpNotFound;
+        uint32_t job = c->capture.job + 1;
+        if (!job) job = 1;
+        c->capture = (DockPerfCaptureStatus){.job=job, .mode=r.mode,
+            .program_id=r.program_id, .state=r.mode?DockPerfCapture_Armed:DockPerfCapture_Queued};
+        c->capture_ignore_pid = c->registered ? c->registration.process_id : 0;
+        if (!r.mode) {
+            c->capture.program_id = c->status.program_id;
+            c->capture.process_id = c->registration.process_id;
+            memcpy(c->capture.build_id,c->registration.build_id,16);
+        }
+        return DpOk;
+    }
+    case DockPerfCommand_CancelCapture:
+        if (c->capture.state >= DockPerfCapture_Armed && c->capture.state <= DockPerfCapture_Dumping)
+            c->capture.state = DockPerfCapture_Cancelled;
+        return DpOk;
     case DockPerfCommand_GetFocusStatus: {
         DockPerfFocusStatus f = {c->status, c->sample.focus};
         return reply(out, size, &f, sizeof(f));
@@ -293,6 +330,7 @@ DpError dp_dispatch(DpCore *c, uint32_t cmd, const void *input, size_t length, v
         c->module_report = (DockPerfModuleReport){0};
         c->registered = true;
         c->registered_at = c->sample.time_ms;
+        capture_registered(c,c->hen_program);
         c->initial_flags = 0;
         dp_decide(c);
         uint8_t source;

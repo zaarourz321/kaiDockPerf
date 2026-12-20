@@ -2,6 +2,7 @@
 #include "device.h"
 #include "store.h"
 #include "capture.h"
+#include "clock_control.h"
 #include <kaihen.h>
 #include <kaihen/plugin.h>
 #include <stdlib.h>
@@ -33,6 +34,7 @@ static void serve(Handle stop) {
     static DpTransport transport;
     static DpStore store;
     static DpCapture capture;
+    static DpClockOwner clocks;
     dp_history_load(&store);
     uint64_t next_config = 0, force_config = 0;
     uint32_t last_sent_seq = 0;
@@ -61,6 +63,7 @@ static void serve(Handle stop) {
             if (read) {
                 mutexLock(&app.lock);
                 if (app.revision == revision && !app.persist) {
+                    if(memcmp(&app.core.settings,&settings,sizeof(settings)))app.core.clock_epoch++;
                     app.core.settings = settings;
                     dp_decide(&app.core);
                     config_time = st.st_mtime; config_size = st.st_size;
@@ -89,10 +92,20 @@ static void serve(Handle stop) {
         // Persist the resolved identity, including transient PM-failure recovery.
         sample = app.core.sample;
         for (unsigned i = 0; i < 3; i++)
-            if (device.range_ready[i])
+            if (device.range_ready[i]) {
                 app.core.ranges[i] = device.ranges[i];
+                app.core.clock_tables[i]=device.clock_tables[i];
+            }
         if (app.core.registered && !memcmp(sample.build, (uint8_t[16]){0}, 16))
             memcpy(sample.build, app.core.registration.build_id, 16);
+        mutexUnlock(&app.lock);
+        mutexLock(&app.lock);
+        DpCore clock_snapshot=app.core;
+        mutexUnlock(&app.lock);
+        DockPerfClockStatus clock_status;
+        dp_clock_tick(&clocks,&clock_snapshot,&clock_status,false);
+        mutexLock(&app.lock);
+        app.core.clock_status=clock_status;
         mutexUnlock(&app.lock);
         if (app.mounted)
             dp_history_record(&store, &sample);
@@ -165,6 +178,11 @@ static void serve(Handle stop) {
     }
     if (capture.manifest || capture.part || capture.map)
         dp_capture_finish(&capture,DockPerfCapture_Cancelled,0);
+    mutexLock(&app.lock);
+    DpCore clock_final=app.core;
+    mutexUnlock(&app.lock);
+    DockPerfClockStatus clock_stopped;
+    dp_clock_tick(&clocks,&clock_final,&clock_stopped,true);
     mutexLock(&app.lock);
     DpSettings final_settings = app.core.settings;
     bool final_save = app.persist;

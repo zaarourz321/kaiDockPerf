@@ -16,7 +16,7 @@ KAIHEN_INCLUDE ?= $(KAIHEN_ROOT)/include
 
 TARGET := dockperf
 BUILD := build
-SOURCES := main settings core device store capture capture_device
+SOURCES := main settings core device store capture capture_device clock_policy clock_device
 SOURCE_DIR := rewrite
 CC := $(DEVKITA64)/bin/aarch64-none-elf-gcc
 ELF2NSO := $(DEVKITPRO)/tools/bin/elf2nso

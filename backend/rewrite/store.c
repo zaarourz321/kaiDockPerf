@@ -162,6 +162,7 @@ void dp_log(DpStore *s, DpCore *c, uint64_t now) {
     if (s->logged && s->flags == c->status.flags && s->logged_pid == c->sample.pid &&
         s->logged_registration == reg_pid && s->logged_program == c->status.program_id &&
         !memcmp(&s->logged_report, &c->module_report, sizeof(s->logged_report)) &&
+        !memcmp(&s->logged_clocks,&c->clock_status,sizeof(s->logged_clocks)) &&
         now - s->last_log < 60000)
         return;
     struct stat info;
@@ -178,6 +179,11 @@ void dp_log(DpStore *s, DpCore *c, uint64_t now) {
                 (unsigned long long)(c->registered ? c->registration.process_id : 0), c->status.flags,
                 c->status.mode, c->status.report_op, c->status.report_perf, c->sample.focus.reason);
     bool ok = written >= 0;
+    const DockPerfClockStatus *clocks=&c->clock_status;
+    if(fprintf(f,"clocks owner=%u backend=%u result=0x%08X active=%X requested=%u,%u,%u observed=%u,%u,%u\n",
+        clocks->owner,clocks->backend,clocks->result,clocks->active_mask,
+        clocks->requested[0],clocks->requested[1],clocks->requested[2],
+        clocks->applied[0],clocks->applied[1],clocks->applied[2])<0)ok=false;
     // Written by the existing disk worker, never by game hooks or the IPC lock.
     // Reports are logged even when they arrive without a status-flag change.
     if (!hook_log(f, c)) ok = false;
@@ -195,5 +201,6 @@ void dp_log(DpStore *s, DpCore *c, uint64_t now) {
     s->logged_program = c->status.program_id;
     s->flags = c->status.flags;
     s->logged_report = c->module_report;
+    s->logged_clocks=c->clock_status;
     s->logged = true;
 }

@@ -1,5 +1,15 @@
 # Release features
 
+## 3.3.0
+
+- Optional Clock selection in the NRO and overlay: SkyOC / External or DockPerf.
+- CPU/GPU/memory targets from runtime tables and SkyOC's range tables, including higher GPU and hardware-dependent RAM rates.
+- Standalone clock service operation when SkyOC is absent; temporary SkyOC overrides with restored governor/clock settings when present.
+- Default and per-game/build targets, default/uncapped power policies, battery/temperature checks and OS boost handling.
+- Requested/observed clock status, rollback on write errors and queued settings with no hardware or file IO in IPC handlers.
+
+Backend v21, NRO/overlay 3.3.0. External clock control remains the default. Console validation of managed-clock operation is pending.
+
 ## 3.2.6
 
 Switch 2 edition of ZaarourZ's fork of skyerday/kaiDockPerf.

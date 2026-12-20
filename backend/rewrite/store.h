@@ -15,6 +15,7 @@ typedef struct {
     uint64_t logged_pid, logged_registration, logged_program;
     uint32_t flags;
     DockPerfModuleReport logged_report;
+    DockPerfClockStatus logged_clocks;
     bool logged;
 } DpStore;
 void dp_history_load(DpStore *);

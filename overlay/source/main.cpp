@@ -7,6 +7,7 @@
 #include <dockperf/ipc.h>
 #include <exception_wrap.hpp>
 #include <tesla.hpp>
+#include "clock_ui.hpp"
 
 namespace {
 struct CatalogEntry {
@@ -249,6 +250,11 @@ class Controls final : public tsl::Gui {
         bind(notify, [this] { edit(1); });
         save = add("Apply & save", skin::Tick);
         bind(save, [this] { saveProfile(); });
+        auto *clockSettings=add("Clock selection",skin::Chip);
+        bind(clockSettings,[this]{
+            if(editor.dirty()){message="Apply mode settings before editing clocks";return;}
+            tsl::changeTo<ClockSettings>(editor.draft.key);
+        });
         list->addItem(new tsl::elm::CategoryHeader("Live status"));
         power = add("Power", skin::Cell);
         temperature = add("Temperature", skin::Pulse);

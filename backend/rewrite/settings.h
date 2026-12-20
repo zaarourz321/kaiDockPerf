@@ -3,14 +3,15 @@
 #include <stdbool.h>
 #include <stdio.h>
 #define DP_PROFILES 64
-#define DP_CPU_CAP 2500000000u
-#define DP_GPU_CAP 1007250000u
-#define DP_MEM_CAP 3200000000u
+#define DP_CPU_CAP 1702400000u
+#define DP_GPU_CAP 1389750000u
+#define DP_MEM_CAP 4266000000u
 typedef struct {
     unsigned char hook, method, op, perf, inject, poll, module_id, force;
 } DpOptions;
 typedef struct {
     DockPerfGlobal global;
+    DockPerfClockControl clock_control;
     DockPerfProfile defaults, profiles[DP_PROFILES];
     unsigned count;
     DpOptions options;

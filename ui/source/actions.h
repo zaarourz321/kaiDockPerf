@@ -136,7 +136,7 @@ int main(void){
         padUpdate(&pad);u64 down=padGetButtonsDown(&pad);
         handle(down);if(quit)break;
         u64 now=armGetSystemTick();
-        if(first||down||((app.screen==ScreenStatus||app.screen==ScreenCapture)&&now-last>=armGetSystemTickFreq())){
+        if(first||down||((app.screen==ScreenStatus||app.screen==ScreenCapture||app.screen==ScreenClocks)&&now-last>=armGetSystemTickFreq())){
             u32 bytes=0;canvas=(Ink*)framebufferBegin(&fb,&bytes);
             if(!canvas)break;
             pitch=bytes/4;draw();framebufferEnd(&fb);

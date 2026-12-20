@@ -21,7 +21,7 @@ void dp_defaults(DpSettings *s) {
                                  .soc_limit_c = 75,
                                  .soc_resume_c = 65};
     s->defaults = (DockPerfProfile){
-        .set_mask = DockPerfField_All, .notify = 1, .gpu_hz = DP_GPU_CAP, .mem_hz = DP_MEM_CAP};
+        .set_mask = DockPerfField_All, .notify = 1, .gpu_hz = 1007250000u, .mem_hz = 3200000000u};
     // An explicit mode selection opts in. System mode never installs hooks.
     s->options = (DpOptions){.hook = 2, .op = 1, .perf = 1, .inject = 1};
 }
@@ -57,9 +57,8 @@ bool dp_profile_valid(const DockPerfProfile *p) {
     if ((mask & 32) && p->battery > 1)
         return false;
     const uint32_t hz[] = {p->cpu_hz, p->gpu_hz, p->mem_hz};
-    const uint32_t cap[] = {DP_CPU_CAP, DP_GPU_CAP, DP_MEM_CAP};
     for (unsigned i = 0; i < 3; i++)
-        if ((mask & (4u << i)) && (hz[i] > cap[i] || (hz[i] && hz[i] < 100000000)))
+        if ((mask & (4u << i)) && hz[i] && hz[i] < 100000000)
             return false;
     return true;
 }
@@ -319,8 +318,10 @@ static void commit(DpSettings *s, const DpSettings *candidate, const DockPerfPro
                    bool valid) {
     if (!valid)
         return;
-    if (kind == 1 && dp_global_valid(&candidate->global))
+    if (kind == 1 && dp_global_valid(&candidate->global)) {
         s->global = candidate->global;
+        s->clock_control=candidate->clock_control;
+    }
     if (kind == 2 && dp_profile_valid(&candidate->defaults))
         s->defaults = candidate->defaults;
     if (kind == 3)
@@ -385,7 +386,14 @@ bool dp_parse(FILE *f, DpSettings *s) {
         bool ok = true;
         switch (kind) {
         case 1:
-            ok = global_field(&candidate.global, t, v);
+            if (!strcmp(t,"clock_control")) {
+                if (!strcmp(v,"external")) candidate.clock_control.owner=0;
+                else if (!strcmp(v,"dockperf")) candidate.clock_control.owner=1;
+                else ok=false;
+            } else if (!strcmp(t,"uncapped_clocks")) {
+                uint32_t value; ok=number(v,&value)&&value<=1;
+                if(ok)candidate.clock_control.uncapped=value;
+            } else ok = global_field(&candidate.global, t, v);
             break;
         case 2:
             ok = profile_field(&candidate.defaults, t, v);
@@ -421,9 +429,9 @@ bool dp_write(FILE *f, const DpSettings *s) {
     const DpOptions *o = &s->options;
     fprintf(f,
             "[global]\nenabled = %u\nlog = %u\ndiag = %u\nbattery_min_pct = %u\ninterval_ms = "
-            "%u\nsoc_limit_c = %u\nsoc_resume_c = %u\n\n[default]\n",
+            "%u\nsoc_limit_c = %u\nsoc_resume_c = %u\nclock_control = %s\nuncapped_clocks = %u\n\n[default]\n",
             g->enabled, g->log, g->diag, g->battery_min_pct, g->interval_ms, g->soc_limit_c,
-            g->soc_resume_c);
+            g->soc_resume_c,s->clock_control.owner?"dockperf":"external",s->clock_control.uncapped);
     profile_out(f, &s->defaults);
     for (unsigned i = 0; i < s->count; i++) {
         const DockPerfProfile *p = &s->profiles[i];

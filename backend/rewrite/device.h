@@ -9,6 +9,7 @@ typedef struct {
     uint64_t retry, pid, identify_retry;
     uint8_t build[16];
     DockPerfClockRange ranges[3];
+    DockPerfClockTable clock_tables[3];
     bool range_ready[3], pdm, focus_valid;
     uint64_t focus_program;
     int32_t focus_first, focus_last, focus_count;

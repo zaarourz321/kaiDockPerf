@@ -1,5 +1,6 @@
 #include "device.h"
 #include "identity.h"
+#include <dockperf/clock_rates.h>
 #include <limits.h>
 #include <string.h>
 
@@ -138,9 +139,7 @@ static void connect(DpDevice *d, uint64_t now) {
     if (!d->clocks)
         d->clocks = R_SUCCEEDED(clkrstInitialize());
     const PcvModuleId modules[] = {PcvModuleId_CpuBus, PcvModuleId_GPU, PcvModuleId_EMC};
-    const uint32_t caps[] = {DP_CPU_CAP, DP_GPU_CAP, DP_MEM_CAP};
     for (unsigned i = 0; i < 3; i++) {
-        d->ranges[i].cap_hz = caps[i];
         if (d->clocks && !d->clock[i])
             d->clock[i] = R_SUCCEEDED(clkrstOpenSession(&d->clock_session[i], modules[i], 3));
         if (d->clock[i] && !d->range_ready[i]) {
@@ -149,15 +148,11 @@ static void connect(DpDevice *d, uint64_t now) {
             PcvClockRatesListType type;
             Result rc = clkrstGetPossibleClockRates(&d->clock_session[i], rates, 64, &type, &n);
             if (R_SUCCEEDED(rc) && n > 0 && n <= 64) {
-                u32 lo = rates[0], hi = rates[0];
-                for (s32 j = 1; j < n; j++) {
-                    if (rates[j] < lo)
-                        lo = rates[j];
-                    if (rates[j] > hi)
-                        hi = rates[j];
-                }
+                dp_clock_table(i,type,rates,(unsigned)n,&d->clock_tables[i]);
+                if(!d->clock_tables[i].count)continue;
+                u32 lo=d->clock_tables[i].hz[0],hi=d->clock_tables[i].hz[d->clock_tables[i].count-1];
                 d->ranges[i] = (DockPerfClockRange){
-                    .list_type = type, .min_hz = lo, .max_hz = hi, .cap_hz = caps[i]};
+                    .list_type = type, .min_hz = lo, .max_hz = hi, .cap_hz = hi};
                 d->range_ready[i] = true;
             }
         }

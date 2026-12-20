@@ -4,14 +4,16 @@ Choose how supported Switch 2 games behave in handheld play: **System, Docked, H
 
 Based on **[kaiDockPerf by skyerday](https://github.com/skyerday/kaiDockPerf)**. Fork enhancements and maintenance by **[ZaarourZ](https://github.com/zaarourz321)**. The original author's credits, license and project history are retained.
 
-**[Download the latest release](https://github.com/zaarourz321/kaiDockPerf/releases/latest)** — choose `kaiDockPerf-3.2.6-SD.zip` for installation.
+**[Download the latest release](https://github.com/zaarourz321/kaiDockPerf/releases/latest)** — choose `kaiDockPerf-3.3.0-SD.zip` for installation.
+
+Release **3.3.0** includes NRO/overlay **3.3.0** and backend **v21**. External clock control is the default. The optional managed-clock feature is pending console validation.
 
 ## What this fork adds
 
 - **Graphical NRO:** game library, title names, default settings, per-game/build profiles and module management.
 - **UltraHand overlay:** change mode, enable battery boost and save settings without leaving the game.
 - **Battery play:** optional docked-mode requests without a charger, with a configurable minimum charge and temperature checks.
-- **SkyOC compatibility:** clock control stays with SkyOC or your chosen clock tool. DockPerf does not change CPU, GPU or memory clocks or wait for a particular frequency.
+- **Clock selection:** choose **SkyOC / External** or let **DockPerf** select CPU, GPU and memory targets. External control is the default. DockPerf can operate without SkyOC; when SkyOC is present, it applies temporary overrides through SkyOC instead of competing with its clock writer.
 - **Expanded module discovery:** support for readable and execute-only game code, with runtime game/build identification.
 - **Diagnostics:** activity logs and an optional capture tool for investigating game compatibility.
 
@@ -25,7 +27,7 @@ The release contains a backend NSO, a graphical NRO and an UltraHand overlay. Th
 
 ## Install
 
-1. Download `kaiDockPerf-3.2.6-SD.zip` from [Releases](https://github.com/zaarourz321/kaiDockPerf/releases/latest).
+1. Download `kaiDockPerf-3.3.0-SD.zip` from [Releases](https://github.com/zaarourz321/kaiDockPerf/releases/latest).
 2. Extract it to the **SD card root**, merging the `kaihen` and `switch` folders. The files should be:
 
    | File | SD location |
@@ -56,13 +58,28 @@ In the DockPerf overlay:
 
 For unplugged use, turn on **Battery boost** and choose **Apply & save**. Set the minimum charge in **NRO → Defaults → Minimum battery charge**. Battery and temperature checks still apply.
 
-Use **NRO → Defaults** for general settings and **Game library** for individual profiles. Clock settings belong in **SkyOC**, not DockPerf. Turning **Mode control** off withdraws overrides while leaving monitoring available.
+Use **NRO → Defaults** for general settings and **Game library** for individual profiles. Turning **Mode control** off withdraws mode and managed-clock overrides while leaving monitoring available.
 
 Game behaviour varies: some games may need a relaunch or may not respond to a particular mode. Docked mode can increase rendering workload; choose clocks separately to suit it. This is not an FPS unlocker or frame-generation tool.
 
 ## Update an existing installation
 
 Copy the new release files over the old ones, restart kaiHEN, then open **NRO → Module → Install** to update the embedded game module. Fully close and relaunch the game afterward. Replacing only the NSO does not update the module already installed in games.
+
+## Choose who selects clocks
+
+Open **NRO → Clocks**, or **UltraHand → DockPerf → Clock selection**.
+
+1. Choose **SkyOC / External** to leave clock selection to SkyOC or normal system management. DockPerf makes no clock writes in this mode.
+2. Choose **DockPerf** to select CPU, GPU and memory targets in DockPerf. The NRO Clocks page edits default targets; Game library provides per-game/build overrides. The overlay edits the active game's clock profile. **System / 0** leaves an individual clock under its existing owner.
+3. Select **Power limits → SkyOC defaults** for SkyOC's default physical-power policy, or **Full supported table** to request the full detected table in standalone operation. When SkyOC is running, its own `uncapped_clocks` setting still applies; enable that in SkyOC if you want its uncapped range.
+4. Choose **Apply & save**, enable Mode control and select a non-System game mode. For battery or weak-charger play, opt into Battery boost and meet the minimum-charge and temperature checks.
+
+Available rates come from the console's discrete tables or the local SkyOC range tables, not the old DockPerf presets. The range tables include GPU rates through **1389.75 MHz**, and RAM **3750 or 4266 MHz only when the console reports that matching maximum**. Other discrete rates are retained when the firmware advertises them. Unsupported or unknown tables do not produce speculative clock writes.
+
+With SkyOC running, DockPerf uses temporary clock/governor overrides and restores those it owns when handing control back. Without SkyOC, it uses the clock service directly and restores its owned rates or requests the current physical APM mode on a power-profile transition. It respects the OS launch-boost phase and does not wait for CPU/GPU clocks to equal a particular value. No manual voltage controls are added.
+
+The clock page shows **Direct clocks**, **Via SkyOC**, **OS launch boost**, or an error result. A write/verification error triggers restoration and blocks repeated writes until settings are saved again or a new game launches. Mode control off, System mode, game exit, low battery and thermal pauses relinquish managed clocks. The Activity log includes requested/observed rates and clock-controller results.
 
 ## Diagnostics and settings
 
@@ -81,7 +98,7 @@ With the `ounce-devkit:latest` Docker image available:
 ```sh
 git clone --recurse-submodules https://github.com/zaarourz321/kaiDockPerf.git
 cd kaiDockPerf
-sh tools/release.sh 3.2.6
+sh tools/release.sh 3.3.0
 ```
 
 This builds the backend, module, NRO and overlay, runs the host tests and creates the SD ZIP. See [DEPENDENCIES.md](DEPENDENCIES.md) for the pinned toolchain, kaiHEN and overlay dependencies.
@@ -92,6 +109,7 @@ This builds the backend, module, NRO and overlay, runs the host tests and create
 - **[ZaarourZ](https://github.com/zaarourz321)** — fork enhancements, integration and console testing.
 - **ouncebrew** — kaiHEN, ounce-devkit and libounce.
 - **ppkantorski and WerWolv** — libultrahand, UltraHand and libtesla components.
+- **Souldbminer, Lightos_ and Sky OC Contributors** — SkyOC range tables, power-limit policy, IPC layouts and CPU clock-write reference; see [DEPENDENCIES.md](DEPENDENCIES.md).
 - **masagrator's SaltyNX/ReverseNX projects**, **KaiKart** and **KaiVesper** — approaches and references credited by the original project.
 - **Noto Sans and stb_truetype** — font and rendering components.
 

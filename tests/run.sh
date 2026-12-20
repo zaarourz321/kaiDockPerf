@@ -20,3 +20,10 @@ cc -std=gnu11 -Wall -Wextra -Werror -fsanitize=address,undefined -Itests/capture
 cc -std=gnu11 -Wall -Wextra -Werror -fsanitize=address,undefined \
   tests/module_scan.c -o "$test_dir/module-scan"
 "$test_dir/module-scan"
+cc -std=gnu11 -Wall -Wextra -Werror -fsanitize=address,undefined -Icommon \
+  tests/clock_policy.c backend/rewrite/clock_policy.c backend/rewrite/core.c backend/rewrite/settings.c -o "$test_dir/clock-policy"
+"$test_dir/clock-policy"
+cc -std=gnu11 -Wall -Wextra -Werror -fsanitize=address,undefined -Itests/clocks_mock -Icommon \
+  tests/clock_device.c backend/rewrite/clock_device.c backend/rewrite/clock_policy.c \
+  backend/rewrite/core.c backend/rewrite/settings.c -o "$test_dir/clock-device"
+"$test_dir/clock-device"

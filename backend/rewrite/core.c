@@ -113,7 +113,7 @@ void dp_decide(DpCore *c) {
             perf = 255;
     }
     command(c, op, perf, g->enabled && p.notify && o->inject && hook_flags(c, &p));
-    uint32_t flags = DockPerfStatus_ExternalClocks;
+    uint32_t flags = c->settings.clock_control.owner ? 0 : DockPerfStatus_ExternalClocks;
     if (!g->enabled)
         flags |= DockPerfStatus_Disabled;
     if (s->pid) {
@@ -225,6 +225,24 @@ DpError dp_dispatch(DpCore *c, uint32_t cmd, const void *input, size_t length, v
     }
     case DockPerfCommand_GetStatus:
         return reply(out, size, &c->status, sizeof(c->status));
+    case DockPerfCommand_GetClockControl:
+        return reply(out,size,&c->settings.clock_control,sizeof(c->settings.clock_control));
+    case DockPerfCommand_GetClockStatus:
+        return reply(out,size,&c->clock_status,sizeof(c->clock_status));
+    case DockPerfCommand_SaveClockProfile: {
+        READ(DockPerfClockProfile,r);
+        if (r.control.owner>1 || r.control.uncapped>1 || !dp_set(&c->settings,&r.profile)) return DpBadInput;
+        c->settings.clock_control=r.control;
+        c->clock_epoch++; c->dirty=true; dp_decide(c); return DpOk;
+    }
+    case DockPerfCommand_GetClockTable: {
+        READ(DockPerfClockTableRequest,r);
+        if (r.clock>=3 || r.offset>c->clock_tables[r.clock].count) return DpBadInput;
+        DockPerfClockTableReply p={.total=c->clock_tables[r.clock].count};
+        p.count=p.total-r.offset; if(p.count>14)p.count=14;
+        memcpy(p.hz,c->clock_tables[r.clock].hz+r.offset,p.count*sizeof(uint32_t));
+        return reply(out,size,&p,sizeof(p));
+    }
     case DockPerfCommand_GetCaptureStatus:
         return reply(out, size, &c->capture, sizeof(c->capture));
     case DockPerfCommand_CaptureGame: {
@@ -275,6 +293,7 @@ DpError dp_dispatch(DpCore *c, uint32_t cmd, const void *input, size_t length, v
         READ(DockPerfProfile, p);
         if (!dp_set(&c->settings, &p))
             return DpBadInput;
+        c->clock_epoch++;
         dp_activate_profile(&c->settings, &p);
         break;
     }
@@ -282,6 +301,7 @@ DpError dp_dispatch(DpCore *c, uint32_t cmd, const void *input, size_t length, v
         READ(DockPerfKey, k);
         if (!dp_delete(&c->settings, &k))
             return DpNotFound;
+        c->clock_epoch++;
         break;
     }
     case DockPerfCommand_SetGlobal: {
@@ -297,6 +317,7 @@ DpError dp_dispatch(DpCore *c, uint32_t cmd, const void *input, size_t length, v
             !dp_set(&c->settings, &r.profile))
             return DpBadInput;
         c->settings.global.battery_min_pct = (uint8_t)r.battery_min_pct;
+        c->clock_epoch++;
         dp_activate_profile(&c->settings, &r.profile);
         break;
     }

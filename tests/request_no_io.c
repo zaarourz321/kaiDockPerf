@@ -22,5 +22,11 @@ int main(void){
     assert(request(DockPerfCommand_CaptureGame,&capture,sizeof(capture),output,&bytes,&app)==0);
     assert(request(DockPerfCommand_GetCaptureStatus,NULL,0,output,&bytes,&app)==0&&bytes==64);
     assert(request(DockPerfCommand_CancelCapture,NULL,0,output,&bytes,&app)==0);
+    DockPerfClockProfile clocks={.profile=app.core.settings.defaults,.control={1,1}};
+    assert(request(DockPerfCommand_SaveClockProfile,&clocks,sizeof(clocks),output,&bytes,&app)==0);
+    assert(request(DockPerfCommand_GetClockControl,NULL,0,output,&bytes,&app)==0&&bytes==8);
+    assert(request(DockPerfCommand_GetClockStatus,NULL,0,output,&bytes,&app)==0&&bytes==40);
+    DockPerfClockTableRequest table={0};
+    assert(request(DockPerfCommand_GetClockTable,&table,sizeof(table),output,&bytes,&app)==0&&bytes==64);
     puts("Actual Mode control request returns without filesystem IO; reads stay available");
 }

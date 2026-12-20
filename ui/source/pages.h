@@ -1,13 +1,13 @@
 #include "paint.h"
-static const char *const sections[]={"Live status","Game library","Defaults","Module","Activity log","Diagnostics"};
+static const char *const sections[]={"Live status","Game library","Defaults","Module","Activity log","Diagnostics","Clocks"};
 static void bar(const char *title,const char *keys){
     box(0,0,1280,720,0,BG);
     box(0,0,288,650,0,0x101c29);
     for(int j=0;j<3;j++) for(int i=0;i<30;i++)box(33+j*13+(29-i)/3,39+i,9,1,0,j==2?GOLD:MINT);
     label(89,67,193,33,WHITE,"DockPerf");
     label(35,142,220,15,DIM,"WORKSPACE");
-    for(int i=0;i<6;i++){
-        int y=166+60*i;
+    for(int i=0;i<7;i++){
+        int y=166+52*i;
         bool active=i==app.menu_row;
         Ink fg=active?BG:DIM;
         if(active)box(20,y,248,56,12,MINT);
@@ -15,7 +15,7 @@ static void bar(const char *title,const char *keys){
         label(84,y+36,181,22,fg,"%s",sections[i]);
     }
     box(34,553,218,1,0,LINE);
-    label(35,591,228,18,WHITE,"DockPerf   /   3.2.6");
+    label(35,591,228,18,WHITE,"DockPerf   /   3.3.0");
     label(35,621,230,16,DIM,"Switch 2     +     kaiHEN");
     label(330,77,637,38,WHITE,"%s",title);
     bool online=app.client.state==ClientOnline;
@@ -37,7 +37,7 @@ static void clocks(int y,uint32_t cpu,uint32_t gpu,uint32_t mem){
     const char *names[]={"CPU","GPU","MEMORY"};
     for(int i=0;i<3;i++){
         int x=330+308*i;
-        char s[32]; if(y==374)snprintf(s,sizeof s,"External");else if(hz[i])rates_format(hz[i],s,sizeof s);else snprintf(s,sizeof s,"Unknown");
+        char s[32]; if(y==374&&!app.clock_control.owner)snprintf(s,sizeof s,"External");else if(hz[i])rates_format(hz[i],s,sizeof s);else snprintf(s,sizeof s,"%s",y==374?"System":"Unknown");
         box(x,y,294,107,14,PANEL);
         label(x+21,y+34,200,16,DIM,"%s",names[i]);
         label(x+21,y+82,268,30,WHITE,"%s",s);
@@ -53,7 +53,7 @@ static void draw_menu(void){
     label(359,242,505,56,WHITE,"%s",app.client.state==ClientMismatch?"Unavailable":title);
     label(363,290,510,20,WHITE,"Notifications   /   %s",app.defaults.notify?"On":"Off");
     label(363,325,494,17,DIM,"Clock control is external. Use SkyOC.");
-    clocks(374,0,0,0);
+    clocks(374,app.defaults.cpu_hz,app.defaults.gpu_hz,app.defaults.mem_hz);
     box(330,499,447,100,14,PANEL); box(793,499,447,100,14,PANEL);
     icon(1,355,548,MINT); icon(3,818,548,GOLD);
     label(402,536,348,16,DIM,"GAME LIBRARY");
@@ -131,7 +131,7 @@ static void draw_editor(void){
     const char *names[]={"Performance mode","Notifications","CPU clock","GPU clock","Memory clock","Boost on battery"};
     int i=0;
     for(;i<FieldCount;i++){
-        if(i>=FieldCpu&&i<=FieldMem){
+        if(!app.clock_control.owner && i>=FieldCpu&&i<=FieldMem){
             row(146+i*48,false,names[i],"External / SkyOC",DIM);
             continue;
         }
@@ -149,7 +149,7 @@ static void draw_editor(void){
     }
     row(146+i*48,e->row==i,"Save profile",e->dirty?"Unsaved changes":"",GOLD);i++;
     if(e->exists)row(146+i*48,e->row==i,"Remove build override","Use fallback",RED);
-    label(330,596,906,17,GOLD,"%s",e->row==FieldMode?"Handheld+ keeps the handheld layout and requests boosted performance.":e->is_default&&e->row==FieldCount?"Left / Right adjusts by 1%. Boost stops below this charge. Default 25%.":e->row==FieldBattery?"Docked and Handheld+ use the minimum charge set in Defaults.":e->is_default?"Clock targets are ignored. Change clock rates in SkyOC.":"Never enable the kaiHEN startup game. Shared hosts affect every game on them.");
+    label(330,596,906,17,GOLD,"%s",e->row==FieldMode?"Handheld+ keeps the handheld layout and requests boosted performance.":e->is_default&&e->row==FieldCount?"Left / Right adjusts by 1%. Boost stops below this charge. Default 25%.":e->row==FieldBattery?"Docked and Handheld+ use the minimum charge set in Defaults.":e->is_default?"Select the clock owner in Clocks. System leaves a clock unchanged.":"Never enable the kaiHEN startup game. Shared hosts affect every game on them.");
 }
 static void draw_module(void){
     bar("Module & whitelist","A   Select / toggle        B   Back        L / R   Page        Up / Down   Select");
@@ -201,6 +201,25 @@ static void draw_capture(void){
     label(331,538,905,18,MINT,"Files: /kaihen/dumps/dockperf/");
     label(331,575,905,17,DIM,"Send the completed capture folder and dockperf.log. Code sections only.");
 }
+static void draw_clocks(void){
+    bar("Clock selection","Left / Right   Change        A   Select / save        B   Back");
+    const char *names[]={"Clock selection","Power limits","CPU target","GPU target","Memory target","Apply & save"};
+    const uint32_t hz[]={app.clock_profile.cpu_hz,app.clock_profile.gpu_hz,app.clock_profile.mem_hz};
+    for(int i=0;i<6;i++){
+        char value[40];
+        if(i==0)snprintf(value,sizeof(value),"%s",app.clock_draft.owner?"DockPerf":"SkyOC / External");
+        else if(i==1)snprintf(value,sizeof(value),"%s",app.clock_draft.uncapped?"Full supported table":"SkyOC defaults");
+        else if(i<5){if(app.clock_draft.owner)rates_format(hz[i-2],value,sizeof(value));else snprintf(value,sizeof(value),"External");}
+        else value[0]=0;
+        row(147+i*56,app.clocks_row==i,names[i],value,i==0?GOLD:MINT);
+    }
+    DockPerfClockStatus s={0};
+    bool online=app.client.state==ClientOnline && app.client.backend_version>=21 &&
+        R_SUCCEEDED(serviceDispatchOut(&app.client.backend,DockPerfCommand_GetClockStatus,s));
+    label(331,524,905,18,WHITE,"Backend    %s    /    Result    0x%08X",!online?"Needs backend v21":s.backend==3?"OS launch boost":s.backend==2?"Via SkyOC":s.backend==1?"Direct clocks":"Idle / external",s.result);
+    label(331,562,905,17,DIM,"Hardware tables determine available rates. Battery and temperature checks apply.");
+    label(331,594,905,17,DIM,"SkyOC's own power limits still apply when it is running. Per-game clocks: Game library.");
+}
 static void draw(void){
     switch(app.screen){
         case ScreenMenu:draw_menu();break;
@@ -210,6 +229,7 @@ static void draw(void){
         case ScreenModule:draw_module();break;
         case ScreenLog:draw_log();break;
         case ScreenCapture:draw_capture();break;
+        case ScreenClocks:draw_clocks();break;
     }
     if(app.message[0])label(330,632,910,17,GOLD,"%s",app.message);
     if(prompt){

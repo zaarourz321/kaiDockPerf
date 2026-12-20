@@ -29,7 +29,7 @@ static const char *prompt;
 // The module this frontend installs: hook/build/subsdk, bundled by source/module_blob.s.
 extern const uint8_t dockperf_module_start[], dockperf_module_end[];
 
-typedef enum { ScreenMenu, ScreenStatus, ScreenGames, ScreenEditor, ScreenModule, ScreenLog, ScreenCapture } Screen;
+typedef enum { ScreenMenu, ScreenStatus, ScreenGames, ScreenEditor, ScreenModule, ScreenLog, ScreenCapture, ScreenClocks } Screen;
 
 // One field of a profile in the editor. For an exception, -1 means "from [default]".
 enum { FieldMode, FieldNotify, FieldCpu, FieldGpu, FieldMem, FieldBattery, FieldCount };
@@ -51,6 +51,11 @@ static struct {
     Screen screen;
     int menu_row;
     int capture_row;
+    int clocks_row;
+    DockPerfClockControl clock_control,clock_draft;
+    DockPerfProfile clock_profile;
+    uint32_t clock_rates[3][65];
+    unsigned clock_count[3];
     Client client;
     DockPerfProfile defaults;
     Game games[GAMES_MAX];
@@ -203,6 +208,7 @@ static void name_from_system(void)
 
 static void reload(void)
 {
+    client_clock_control(&app.client,&app.clock_control);
     app.observed_count=0;
     FILE *observed_log=fopen(LOG_PATH,"r");
     if(observed_log){app.observed_count=observed_programs(observed_log,app.observed,64);fclose(observed_log);}
@@ -330,6 +336,8 @@ static void load_log(void)
 
 static void open_editor(int game)
 {
+    client_clock_control(&app.client,&app.clock_control);
+    for(unsigned i=0;i<3;i++)app.clock_count[i]=client_clock_rates(&app.client,i,app.clock_rates[i]);
     Editor *e = &app.editor;
     memset(e, 0, sizeof(*e));
     e->game = game;
@@ -378,8 +386,11 @@ static void change_field(Editor *e, int field, int step)
         options[count++] = 0;
         options[count++] = 1;
     } else {
-        // Keep stored clock fields intact for other builds.
-        return;
+        if(!app.clock_control.owner)return;
+        unsigned clock=(unsigned)(field-FieldCpu);
+        count=0;
+        if(!e->is_default)options[count++]=-1;
+        for(unsigned i=0;i<app.clock_count[clock];i++)options[count++]=app.clock_rates[clock][i];
     }
     int index = -1;
     for (int i = 0; i < count; i++) {
@@ -484,7 +495,7 @@ static void editor_input(u64 down)
         e->row = (e->row + rows - 1) % rows;
     if (down & HidNpadButton_AnyDown)
         e->row = (e->row + 1) % rows;
-    if (e->row >= FieldCpu && e->row <= FieldMem)
+    if (!app.clock_control.owner && e->row >= FieldCpu && e->row <= FieldMem)
         e->row = (down & HidNpadButton_AnyUp) ? FieldNotify : FieldBattery;
     const int step = down & HidNpadButton_AnyRight ? 1 : down & HidNpadButton_AnyLeft ? -1 : 0;
     if (e->is_default && e->row == FieldCount && (step || (down & HidNpadButton_A))) {
@@ -568,17 +579,22 @@ static void input(u64 down)
     switch (app.screen) {
         case ScreenMenu:
             if (down & HidNpadButton_AnyUp)
-                app.menu_row = (app.menu_row + 5) % 6;
+                app.menu_row = (app.menu_row + 6) % 7;
             if (down & HidNpadButton_AnyDown)
-                app.menu_row = (app.menu_row + 1) % 6;
+                app.menu_row = (app.menu_row + 1) % 7;
             if (down & HidNpadButton_A) {
-                static const Screen targets[] = { ScreenStatus, ScreenGames, ScreenEditor, ScreenModule, ScreenLog, ScreenCapture };
+                static const Screen targets[] = { ScreenStatus, ScreenGames, ScreenEditor, ScreenModule, ScreenLog, ScreenCapture, ScreenClocks };
                 if (targets[app.menu_row] == ScreenEditor)
                     open_editor(-1);
                 else
                     app.screen = targets[app.menu_row];
                 if (app.screen == ScreenLog)
                     load_log();
+                if (app.screen == ScreenClocks) {
+                    client_clock_control(&app.client,&app.clock_control);app.clock_draft=app.clock_control;
+                    DockPerfKey key={0};client_get_profile(&app.client,&key,&app.clock_profile);
+                    for(unsigned i=0;i<3;i++)app.clock_count[i]=client_clock_rates(&app.client,i,app.clock_rates[i]);
+                }
             }
             break;
         case ScreenStatus:
@@ -590,6 +606,26 @@ static void input(u64 down)
             if (down & HidNpadButton_AnyDown) app.capture_row=(app.capture_row+1)%3;
             if (down & HidNpadButton_B) app.screen=ScreenMenu;
             break;
+        case ScreenClocks: {
+            if(down&HidNpadButton_AnyUp)app.clocks_row=(app.clocks_row+5)%6;
+            if(down&HidNpadButton_AnyDown)app.clocks_row=(app.clocks_row+1)%6;
+            int step=down&HidNpadButton_AnyLeft?-1:down&(HidNpadButton_AnyRight|HidNpadButton_A)?1:0;
+            if(step && app.clocks_row==0)app.clock_draft.owner=!app.clock_draft.owner;
+            else if(step && app.clocks_row==1)app.clock_draft.uncapped=!app.clock_draft.uncapped;
+            else if(step && app.clocks_row>=2 && app.clocks_row<=4 && app.clock_draft.owner) {
+                unsigned i=(unsigned)app.clocks_row-2;
+                uint32_t *value=i==0?&app.clock_profile.cpu_hz:i==1?&app.clock_profile.gpu_hz:&app.clock_profile.mem_hz;
+                unsigned pos=0;while(pos<app.clock_count[i] && app.clock_rates[i][pos]!=*value)pos++;
+                if(pos==app.clock_count[i])pos=0;
+                pos=(pos+app.clock_count[i]+step)%app.clock_count[i];*value=app.clock_rates[i][pos];
+            } else if((down&HidNpadButton_A) && app.clocks_row==5) {
+                Result rc=client_save_clock_profile(&app.client,&app.clock_profile,&app.clock_draft);
+                if(R_FAILED(rc))say("Clock settings failed: 0x%08X. Update the backend.",(unsigned)rc);
+                else {app.clock_control=app.clock_draft;app.defaults=app.clock_profile;say("Clock selection and default targets saved.");}
+            }
+            if(down&HidNpadButton_B)app.screen=ScreenMenu;
+            break;
+        }
         case ScreenGames:
             if (app.game_count && (down & HidNpadButton_AnyUp))
                 app.game_row = (app.game_row + (int)app.game_count - 1) % (int)app.game_count;

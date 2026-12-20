@@ -39,6 +39,10 @@ typedef enum {
     DockPerfCommand_CaptureGame = 13,
     DockPerfCommand_GetCaptureStatus = 14,
     DockPerfCommand_CancelCapture = 15,
+    DockPerfCommand_GetClockControl = 16,
+    DockPerfCommand_SaveClockProfile = 17,
+    DockPerfCommand_GetClockTable = 18,
+    DockPerfCommand_GetClockStatus = 19,
     DockPerfCommand_ModuleRegister = 32,
     DockPerfCommand_ModuleReport = 33,
     DockPerfCommand_ModulePoll = 34,
@@ -99,6 +103,16 @@ typedef struct {
 } DockPerfGlobal;
 
 typedef struct { DockPerfProfile profile; uint32_t battery_min_pct; } DockPerfDefaults;
+typedef struct { uint32_t owner,uncapped; } DockPerfClockControl; // 0=external, 1=DockPerf
+typedef struct { DockPerfProfile profile; DockPerfClockControl control; } DockPerfClockProfile;
+#define DOCKPERF_CLOCK_RATES_MAX 64
+typedef struct { uint32_t count,hz[DOCKPERF_CLOCK_RATES_MAX]; } DockPerfClockTable;
+typedef struct { uint32_t clock,offset; } DockPerfClockTableRequest;
+typedef struct { uint32_t total,count,hz[14]; } DockPerfClockTableReply;
+typedef struct {
+    uint32_t owner,backend,result,active_mask; // backend: 0=idle, 1=clkrst, 2=SkyOC overrides, 3=OS boost
+    uint32_t requested[3],applied[3];
+} DockPerfClockStatus;
 
 enum {
     DockPerfStatus_Running = 1u << 0,

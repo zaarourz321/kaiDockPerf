@@ -40,6 +40,9 @@ bool client_log_info(Client *client, DockPerfLogInfo *out);
 bool client_capture_status(Client *,DockPerfCaptureStatus *);
 Result client_capture(Client *,uint32_t);
 Result client_capture_cancel(Client *);
+bool client_clock_control(Client *,DockPerfClockControl *);
+unsigned client_clock_rates(Client *,unsigned,uint32_t [65]);
+Result client_save_clock_profile(Client *,const DockPerfProfile *,const DockPerfClockControl *);
 // The clock's range from the backend, or the file's caps when offline.
 void client_clock_range(Client *client, int clock, DockPerfClockRange *out);
 // [default] for DockPerfKey_Default; an exception, false when there is none.

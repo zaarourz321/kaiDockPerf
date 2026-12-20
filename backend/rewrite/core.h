@@ -1,7 +1,7 @@
 #pragma once
 #include "settings.h"
 #include <stddef.h>
-#define DP_VERSION 20
+#define DP_VERSION 21
 typedef struct {
     uint64_t time_ms, pid, program;
     uint8_t build[16];
@@ -16,6 +16,9 @@ typedef struct {
     DpSample sample;
     DockPerfStatus status;
     DockPerfClockRange ranges[3];
+    DockPerfClockTable clock_tables[3];
+    DockPerfClockStatus clock_status;
+    uint32_t clock_epoch;
     DockPerfLogInfo log;
     DockPerfModuleRegistration registration;
     DockPerfModuleReport module_report;

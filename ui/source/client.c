@@ -1,5 +1,6 @@
 #include "client.h"
 #include <dockperf/ipc.h>
+#include <dockperf/clock_client.h>
 #include <string.h>
 
 #define ResultFailed MAKERESULT(Module_Libnx, LibnxError_IoError)
@@ -88,6 +89,25 @@ static Result save_offline(Client *c, const DpSettings *next) {
         return ResultFailed;
     c->file = *next;
     return 0;
+}
+bool client_clock_control(Client *c,DockPerfClockControl *out) {
+    *out=(DockPerfClockControl){0};
+    if(c->state==ClientOffline){*out=c->file.clock_control;return true;}
+    return c->state==ClientOnline && c->backend_version>=21 &&
+        R_SUCCEEDED(serviceDispatchOut(&c->backend,DockPerfCommand_GetClockControl,*out));
+}
+unsigned client_clock_rates(Client *c,unsigned clock,uint32_t out[65]) {
+    out[0]=0;
+    return c->state==ClientOnline && c->backend_version>=21?dockperfClockRates(&c->backend,clock,out):1;
+}
+Result client_save_clock_profile(Client *c,const DockPerfProfile *p,const DockPerfClockControl *control) {
+    if(control->owner>1 || control->uncapped>1)return ResultReadOnly;
+    if(c->state==ClientOnline && c->backend_version>=21){
+        DockPerfClockProfile r={*p,*control};return serviceDispatchIn(&c->backend,DockPerfCommand_SaveClockProfile,r);
+    }
+    if(c->state!=ClientOffline)return ResultReadOnly;
+    DpSettings next=c->file;if(!dp_set(&next,p))return ResultFailed;
+    next.clock_control=*control;return save_offline(c,&next);
 }
 bool client_global(Client *c, DockPerfGlobal *g) {
     if (c->state == ClientOffline) {

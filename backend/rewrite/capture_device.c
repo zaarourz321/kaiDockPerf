@@ -19,17 +19,22 @@ static uint32_t read_region(void *context,uint64_t address,void *out,size_t size
     if (R_FAILED(rc)) dp_capture_note(s->capture,"read-memory",address,rc);
     return rc;
 }
+static void release_process(uint32_t handle) { svcCloseHandle(handle); }
 void dp_capture_device_step(DpCapture *c) {
-    CaptureSession s={.capture=c};
+    CaptureSession s={.capture=c,.process=c->process_handle};
     Result rc=kaihenOpenProcessMemoryService(&s.ro);
     bool lookup=R_SUCCEEDED(rc);
     const char *stage="open-ro-dmnt";
-    if (R_SUCCEEDED(rc)) {
+    if (R_SUCCEEDED(rc) && !s.process) {
         stage="get-application-process";
         rc=kaihenGetApplicationProcess(&s.ro,c->status.process_id,&s.process);
+        if (R_SUCCEEDED(rc)) {
+            c->process_handle=s.process;
+            c->release_process=release_process;
+            dp_capture_note(c,"process-acquired",0,0);
+        }
     }
     if (R_SUCCEEDED(rc)) {
-        if (!c->queries) dp_capture_note(c,"process-acquired",0,0);
         DpCaptureMemory io={&s,query_region,read_region};
         dp_capture_step(c,&io);
     } else {
@@ -37,11 +42,14 @@ void dp_capture_device_step(DpCapture *c) {
         // A fresh registration can precede visibility in RO's client lookup.
         // Retry only NotFound during initial lookup, never a different PID,
         // and never restart a partially written capture.
-        if (lookup && !c->queries &&
+        if (lookup && !c->process_handle && !c->queries &&
             rc==MAKERESULT(Module_Libnx,LibnxError_NotFound) && c->lookup_retries<3)
             c->lookup_retries++;
         else dp_capture_finish(c,DockPerfCapture_Failed,rc);
     }
-    if (s.process) svcCloseHandle(s.process);
+    // Keep only the copied, PID-pinned handle for this finite capture. RO need
+    // not retain a client-registration entry between scan/dump batches. The
+    // memory-service session still closes after every batch. finish() releases
+    // the handle on completion, failure, cancellation and plugin shutdown.
     if (serviceIsActive(&s.ro)) serviceClose(&s.ro);
 }

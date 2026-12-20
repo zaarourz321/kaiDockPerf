@@ -1,3 +1,10 @@
+# v20 execute-only module discovery (NRO/overlay 3.2.6)
+
+- The supplied Zelda map shows execute-only text (`perm=4`) at `0x161E620000`; the old hook and capture scanners required readable text and skipped that region. Discover execute-only modules through RO's existing code-read API, using HEN's supplied SM proxy and the game's own process handle. No text permission changes or speculative inline patches are added.
+- Keep main's identity tied to its expected executable mapping; don't take the following SDK/submodule's Build ID when main is unreadable. Add execute-only/header-read diagnostics; preserve earlier errors when later reads succeed.
+- The capture acquired PID 282 and scanned modules, then failed reacquiring the same PID on the following batch. Retain its copied process handle across batches while still closing RO memory-service sessions each time. Release the handle on all terminal paths and shutdown.
+- Capture execute-only module sections too. Tests cover the actual module walker with readable/execute-only/denied headers, scan bounds, exact execute-only capture bytes and handle reuse when later process lookups fail. Console verification of Zelda mode switching remains pending.
+
 # v19 capture startup diagnostics (NRO/overlay 3.2.5)
 
 - A console capture failed with `0x1359` and zero copied bytes before producing any memory-map rows. The v18 manifest did not identify the failing startup call; no root cause or hook fix is claimed from that result.

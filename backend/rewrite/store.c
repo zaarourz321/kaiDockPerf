@@ -136,6 +136,8 @@ static bool hook_log(FILE *f, const DpCore *c) {
         {DockPerfScan_BadRelocations, "unreadable-or-malformed-relocation-table"},
         {DockPerfScan_BadSymbolIndex, "invalid-import-symbol-index"},
         {DockPerfScan_BadSlot, "unreadable-or-unaligned-import-slot"},
+        {DockPerfScan_ExecuteOnly, "execute-only-module-observed"},
+        {DockPerfScan_HeaderReadFailed, "module-header-read-failed"},
     };
     for (unsigned i = 0; i < sizeof(scans) / sizeof(scans[0]); i++)
         if ((r->scan_flags & scans[i].flag) && fprintf(f, "hooks scan=%s\n", scans[i].name) < 0)

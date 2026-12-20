@@ -4,7 +4,7 @@ A fork of [skyerday/kaiDockPerf](https://github.com/skyerday/kaiDockPerf), origi
 
 This Switch 2 homebrew plugin lets supported games query a selected System, Docked, Handheld or Handheld+ mode. Use the graphical NRO to configure defaults, game profiles and module loading, or use the UltraHand-compatible overlay while playing. **SkyOC owns the clock rates**: this fork does not write CPU/GPU/memory clocks or wait for a target frequency.
 
-The current diagnostic build is backend **v19**, NRO **3.2.5**, game-side module **v3** with extended hook reports, and overlay **3.2.5**, with the overlay's Plugin Start/Stop feature removed. Its host tests pass; console verification of this diagnostic update is pending.
+The current diagnostic build is backend **v20**, NRO **3.2.6**, game-side module **v3** with extended hook reports and execute-only module discovery, and overlay **3.2.6**, with the overlay's Plugin Start/Stop feature removed. Its host tests pass; console verification of this diagnostic update is pending.
 
 ## Download and installation
 
@@ -49,13 +49,15 @@ See [CHANGELOG.md](CHANGELOG.md) for the final snapshot scope. The original READ
 
 After updating the NSO and NRO, restart kaiHEN, use NRO → Module to install the updated embedded module, then fully close and relaunch the affected game. Existing running games retain the old module. Logging must be enabled (`[global] log = 1` in `/kaihen/config/dockperf.ini`, enabled by default).
 
-Reproduce the failure and read `/kaihen/logs/dockperf.log` or the NRO Activity log. Send the `v=17` status line and following `hooks` / `hook` lines. They include the Program ID, Build ID, module version, modules/tables/relocations visited, matching/installed/failed/unresolved masks, each SDK function's result, scan warnings, and the last failed write's result/address. The summary distinguishes missing imports, missing readable relocation tables, unresolved SDK originals and write failures. Scan warnings aggregate all scanned modules, including modules that may legitimately have no imports; they are not automatically fatal. Mixed failures are visible in the masks and per-function lines even when the summary names one cause.
+Reproduce the failure and read `/kaihen/logs/dockperf.log` or the NRO Activity log. Send the current-version status line and following `hooks` / `hook` lines. They include the Program ID, Build ID, module version, modules/tables/relocations visited, matching/installed/failed/unresolved masks, each SDK function's result, scan warnings, and the last failed write's result/address. The summary distinguishes missing imports, missing readable relocation tables, unresolved SDK originals and write failures. Scan warnings aggregate all scanned modules, including modules that may legitimately have no imports; they are not automatically fatal. Mixed failures are visible in the masks and per-function lines even when the summary names one cause.
+
+The v20 module walker also accepts execute-only text mappings. It reads those module headers through the existing RO memory reader using HEN's supplied SM proxy, rather than dereferencing text or changing its permissions. Remaining import inspection uses readable relocation/symbol/string tables as before. `execute-only-module-observed` is informational; `module-header-read-failed` reports a failure to discover a header. The main module's Build ID is no longer taken from the next successfully scanned module when main was skipped. **Install the new embedded module through the NRO and fully relaunch the game** to use this path. The supplied Zelda memory map demonstrates the skipped execute-only region; actual hook installation on that console remains to be verified.
 
 Old modules remain accepted, including CMIF padding. Their reports are labeled `legacy-report-reinstall-module-for-details`. Diagnostics do not add signature scans, speculative code patches or retry loops. This build identifies the failure; it does not claim to fix an unobserved game-specific incompatibility.
 
 ## Capture a game's executable sections
 
-The NRO's **Diagnostics** page can collect the code needed to investigate unsupported hook layouts. It needs backend v18 or newer, plus the existing game module installed and enabled. Use the matching v19 NSO for startup-stage diagnostics. Copy the new binaries and restart kaiHEN before arming a capture.
+The NRO's **Diagnostics** page can collect the code needed to investigate unsupported hook layouts. It needs backend v18 or newer, plus the existing game module installed and enabled. Use the matching v20 NSO for execute-only capture and stable process-handle lifetime. Copy the new binaries and restart kaiHEN before arming a capture.
 
 1. Select **Capture next game launch**, confirm, then exit the NRO.
 2. Start the affected game normally, keeping the same kaiHEN session running. The next fresh DockPerf module registration starts a one-shot capture. Rebooting or reloading kaiHEN discards an armed request.
@@ -65,7 +67,7 @@ The NRO's **Diagnostics** page can collect the code needed to investigate unsupp
 
 Each folder contains `manifest.txt`, `memory-map.tsv` and raw `module-XX-ADDRESS.bin` segments. These are relocated runtime sections, not installable NSO files or a game package. The manifest preserves base addresses, MOD0/dynamic-table locations, initialized-data boundaries and the main Build ID. Successful captures end with `final_state=5 result=0x00000000`. `.part` files and a missing success footer mean incomplete data; they are retained for diagnosis, never presented as completed segments.
 
-The collector reads initialized module text, read-only data and initialized writable data; it excludes heap and BSS, caps output at 512 MiB, 128 regions and 32 modules, and bounds map queries. It does not freeze or write game memory, so mutable data is a live, non-atomic observation. Capture IO runs outside the IPC lock. Memory-service sessions and process handles close after each bounded batch. Cancellation is handled between batches. Old NRO/overlay commands stay compatible; the new Diagnostics page requires backend v18.
+The collector reads initialized module text (including execute-only text through RO), read-only data and initialized writable data; it excludes heap and BSS, caps output at 512 MiB, 128 regions and 32 modules, and bounds map queries. It does not freeze or write game memory, so mutable data is a live, non-atomic observation. Capture IO runs outside the IPC lock. Memory-service sessions close after each bounded batch. A copied, PID-pinned process handle is retained only for the finite capture and closed on completion, failure, cancellation or plugin shutdown, avoiding repeated lookup after RO's client registration disappears. Cancellation is handled between batches. Old NRO/overlay commands stay compatible; the new Diagnostics page requires backend v18.
 
 Capture errors `0xD001` (filesystem), `0xD002` (unsupported/malformed layout), `0xD003` (capture limit), `0xD004` (no eligible modules) and `0xD005` (registered game gone) are local diagnostics. Other results are preserved from kaiHEN's memory service. Since v19, manifest `stage=` lines distinguish opening `ro:dmnt`, acquiring the pinned application process, querying memory and reading memory. They record the failing address, PID and raw result, and flush immediately. Initial process-lookup NotFound is retried at most three times, between normal worker cycles; other operations fail directly. All handles and sessions close on every attempt. A capture read failure does not enable any speculative hook or patch.
 
@@ -82,7 +84,7 @@ Use the ounce-devkit Docker image:
 
 Or build, test and package only the three deliverables:
 
-    sh tools/release.sh v19
+    sh tools/release.sh v20
 
 The submodule pins kaiHEN to 8469ea96a3d8e48794cde96dbea1d62619b32053. The vendored libultrahand source is documented in [DEPENDENCIES.md](DEPENDENCIES.md). Build scripts use repository-relative paths; no sibling workspace checkout or unpublished kaiHEN reload changes are required.
 

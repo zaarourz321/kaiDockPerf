@@ -28,6 +28,8 @@ typedef struct {
     uint64_t scan_address,position,total;
     unsigned queries,map_count,part_index;
     unsigned lookup_retries;
+    uint32_t process_handle;
+    void (*release_process)(uint32_t);
     DpCaptureRegion maps[128];
     DpCaptureModule modules[32];
     unsigned module_index[128];

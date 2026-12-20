@@ -245,6 +245,8 @@ enum {
     DockPerfScan_BadRelocations = 1u << 8,
     DockPerfScan_BadSymbolIndex = 1u << 9,
     DockPerfScan_BadSlot = 1u << 10,
+    DockPerfScan_ExecuteOnly = 1u << 11,
+    DockPerfScan_HeaderReadFailed = 1u << 12,
     DockPerfScan_Present = 1u << 31,
 };
 

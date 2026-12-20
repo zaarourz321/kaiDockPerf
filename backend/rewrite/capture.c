@@ -19,6 +19,9 @@ void dp_capture_note(DpCapture *c,const char *stage,uint64_t address,uint32_t re
     }
 }
 void dp_capture_finish(DpCapture *c,uint32_t state,uint32_t result) {
+    if (c->process_handle && c->release_process) c->release_process(c->process_handle);
+    c->process_handle=0;
+    c->release_process=NULL;
     if (c->part) {
         if (fclose(c->part) && !result) result=DpCaptureIo;
         c->part=NULL;
@@ -72,7 +75,7 @@ static uint32_t read_at(const DpCaptureMemory *io,uint64_t address,void *out,siz
     DpCaptureRegion r;
     uint32_t rc=io->query(io->context,address,&r);
     if (rc) return rc;
-    if (!(r.permissions&1) || address<r.address || size>r.size ||
+    if (!r.code_image || !(r.permissions&5) || address<r.address || size>r.size ||
         address-r.address>r.size-size) return DpCaptureLayout;
     return io->read(io->context,address,out,size);
 }
@@ -166,7 +169,7 @@ void dp_capture_step(DpCapture *c,const DpCaptureMemory *io) {
             }
             uint64_t next=r.address+r.size;
             if (next<=c->scan_address) { rc=DpCaptureLayout; break; }
-            if (r.code_image && (r.permissions&1)) {
+            if (r.code_image && (r.permissions&5)) {
                 if (c->map_count==128) { rc=DpCaptureLimit; break; }
                 c->maps[c->map_count++]=r;
                 if (r.permissions&4) { rc=module(c,io,&r); if (rc) break; }

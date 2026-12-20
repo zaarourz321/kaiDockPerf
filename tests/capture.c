@@ -6,12 +6,12 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-typedef struct { unsigned char *bytes; uint64_t data; uint32_t failure; bool malformed; } Mock;
+typedef struct { unsigned char *bytes; uint64_t data; uint32_t failure; bool malformed,execute_only; } Mock;
 static uint32_t query(void *p,uint64_t a,DpCaptureRegion *r) {
     Mock *m=p;
     if(m->malformed){*r=(DpCaptureRegion){a,0,0,false};return 0;}
     if(a<0x1000)*r=(DpCaptureRegion){0,0x1000,0,false};
-    else if(a<0x2000)*r=(DpCaptureRegion){0x1000,0x1000,5,true};
+    else if(a<0x2000)*r=(DpCaptureRegion){0x1000,0x1000,m->execute_only?4:5,true};
     else if(a<m->data)*r=(DpCaptureRegion){0x2000,m->data-0x2000,1,true};
     else if(a<m->data+0x2000)*r=(DpCaptureRegion){m->data,0x2000,3,true};
     else if(a<m->data+0x3000)*r=(DpCaptureRegion){m->data+0x2000,0x1000,3,false};
@@ -66,6 +66,10 @@ int main(void) {
     assert(!memcmp(bytes,m.bytes+0x3000,sizeof(bytes)));
     manifest(&c,"final_state=5 result=0x00000000");
     remove_capture(&c);
+    m.execute_only=true;assert(dp_capture_begin(&c,&s));
+    for(unsigned i=0;i<10&&(c.status.state==3||c.status.state==4);i++)dp_capture_step(&c,&io);
+    assert(c.status.state==DockPerfCapture_Done&&c.status.modules==1&&c.status.copied==0x2800);
+    remove_capture(&c);m.execute_only=false;
     // A no-module layout is diagnosed without emitting arbitrary memory.
     memset(m.bytes+0x1004,0,4);assert(dp_capture_begin(&c,&s));dp_capture_step(&c,&io);
     assert(c.status.result==DpCaptureNoModules&&!c.status.copied);remove_capture(&c);

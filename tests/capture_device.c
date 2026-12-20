@@ -9,10 +9,11 @@
 static unsigned stage,closed_services,closed_handles,gets;
 Result kaihenOpenProcessMemoryService(Service *s){if(stage==0)return 0x1359;s->session=1;return 0;}
 Result kaihenGetApplicationProcess(Service *s,uint64_t pid,Handle *h){
-    assert(s->session==1&&pid==255);gets++;if(stage==1)return 0x1359;*h=7;return 0;
+    assert(s->session==1&&pid==255);gets++;if(stage==1||stage==5)return 0x1359;*h=7;return 0;
 }
 Result kaihenQueryApplicationMemory(Service *s,Handle h,uint64_t a,MemoryInfo *m){
     assert(s->session==1&&h==7);if(stage==2)return 0xbeef;
+    if(stage>=4){*m=(MemoryInfo){a,0x1000,0,0};return 0;}
     *m=(MemoryInfo){a<0x1000?0:0x1000,0x1000,a<0x1000?0:5,a<0x1000?0:MemType_CodeStatic};return 0;
 }
 Result kaihenReadApplicationMemory(Service *s,Handle h,uint64_t a,void *p,size_t n){
@@ -54,7 +55,18 @@ int main(void){
         check_manifest(&c,stage==0?"stage=open-ro-dmnt":stage==1?"stage=get-application-process":
             stage==2?"stage=query-memory":"stage=read-memory address=0x0000000000001000");
     }
+    stage=4;closed_services=closed_handles=gets=0;
+    assert(dp_capture_begin(&c,&target));dp_capture_device_step(&c);
+    assert(c.status.state==DockPerfCapture_Scanning&&c.process_handle==7);
+    assert(gets==1&&closed_services==1&&!closed_handles);
+    // RO's client lookup can disappear between batches. The already copied
+    // handle must be reused, not looked up again or closed between batches.
+    stage=5;dp_capture_device_step(&c);
+    assert(c.status.state==DockPerfCapture_Scanning&&gets==1&&closed_services==2&&!closed_handles);
+    dp_capture_finish(&c,DockPerfCapture_Cancelled,0);
+    assert(closed_handles==1&&!c.process_handle);
+    check_manifest(&c,"final_state=7 result=0x00000000");
     assert(!rmdir(DP_CAPTURE_ROOT)&&!rmdir("sdmc:/kaihen/dumps")&&!rmdir("sdmc:/kaihen"));
     assert(!rmdir("sdmc:")&&!chdir(old)&&!rmdir(tmp));
-    puts("Capture adapter tests passed: precise stages, bounded PID lookup retries, sessions/handles released on every path");
+    puts("Capture adapter tests passed: stages, bounded lookup retries, handle reuse across batches and cleanup");
 }

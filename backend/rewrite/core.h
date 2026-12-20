@@ -1,7 +1,7 @@
 #pragma once
 #include "settings.h"
 #include <stddef.h>
-#define DP_VERSION 19
+#define DP_VERSION 20
 typedef struct {
     uint64_t time_ms, pid, program;
     uint8_t build[16];

@@ -17,3 +17,6 @@ cc -std=gnu11 -Wall -Wextra -Werror -fsanitize=address,undefined -Icommon \
 cc -std=gnu11 -Wall -Wextra -Werror -fsanitize=address,undefined -Itests/capture_mock -Icommon \
   tests/capture_device.c backend/rewrite/capture.c backend/rewrite/capture_device.c -o "$test_dir/capture-device"
 "$test_dir/capture-device"
+cc -std=gnu11 -Wall -Wextra -Werror -fsanitize=address,undefined \
+  tests/module_scan.c -o "$test_dir/module-scan"
+"$test_dir/module-scan"

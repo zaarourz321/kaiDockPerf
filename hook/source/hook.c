@@ -15,6 +15,7 @@
 #include <dockperf/protocol.h>
 
 #include "live.h"
+#include "module_scan.h"
 #define MODULE_VERSION 3
 #define MAX_CODE_MODULES 32
 #define ELF_JUMP_SLOT 1026
@@ -217,17 +218,7 @@ static void fill_hooks(void)
 
 //----------------------------------------------------------------------------- the game's modules
 
-typedef struct {
-    u64 base;      // start of text
-    u64 text_end;
-    u64 mod0;
-} CodeModule;
-
-// The offsets are signed and relative to MOD0: a module may place MOD0 after what it locates.
-typedef struct {
-    u32 magic;
-    s32 dynamic, bss_start, bss_end, eh_start, eh_end, object;
-} Mod0;
+typedef DpCodeModule CodeModule;
 
 typedef struct {
     s64 tag;
@@ -267,25 +258,64 @@ static u64 readable_span(u64 address)
     return info.addr + info.size - address;
 }
 
-// Every module rtld loaded: static code whose first page holds the offset of a MOD0 header.
-static int find_modules(CodeModule *out, int max)
-{
-    int count = 0;
-    u64 address = 0;
-    MemoryInfo info;
-    while (count < max && query(address, &info)) {
-        if (info.type == MemType_CodeStatic && info.perm == Perm_Rx) {
-            const u32 offset = *(const u32 *)(info.addr + 4);
-            const u64 mod0 = info.addr + offset;
-            if (offset >= 8 && readable(mod0, sizeof(Mod0)) && ((const Mod0 *)mod0)->magic == 0x30444f4d)
-                out[count++] = (CodeModule){ .base = info.addr, .text_end = info.addr + info.size, .mod0 = mod0 };
-        }
-        const u64 next = info.addr + info.size;
-        if (next <= address)
-            break;
-        address = next;
+typedef struct { Service *ro; Service memory; Result rc; } ModuleMemory;
+static Result open_module_memory(ModuleMemory *m) {
+    Service hen;
+    Result rc=kaihenOpenHomebrewSession(m->ro,&hen);
+    if (R_FAILED(rc)) return rc;
+    Handle sm=INVALID_HANDLE,reader=INVALID_HANDLE;
+    rc=henGetServiceManager(&hen,&sm);
+    if (R_SUCCEEDED(rc)) {
+        Service manager; serviceCreate(&manager,sm);
+        const SmServiceName name=smEncodeName("ro:dmnt");
+        rc=serviceDispatchIn(&manager,1,name,
+            .out_handle_attrs={SfOutHandleAttr_HipcMove},.out_handles=&reader);
+        // HEN supplied this SM-proxy identity; do not initialize/finalize it.
+        svcCloseHandle(sm);
     }
-    return count;
+    serviceClose(&hen);
+    if (R_SUCCEEDED(rc)) serviceCreate(&m->memory,reader);
+    return rc;
+}
+static bool module_query(void *context,uint64_t address,DpModuleRegion *out) {
+    (void)context;
+    MemoryInfo info;
+    if (!query(address,&info)) return false;
+    *out=(DpModuleRegion){info.addr,info.size,info.perm,info.type==MemType_CodeStatic};
+    return true;
+}
+static bool module_read(void *context,uint64_t address,void *out,size_t size) {
+    ModuleMemory *m=context;
+    MemoryInfo info;
+    if (!query(address,&info) || address<info.addr || size>info.size ||
+        address-info.addr>info.size-size) {
+        m->rc=MAKERESULT(Module_Libnx,LibnxError_BadInput); return false;
+    }
+    if (info.type!=MemType_CodeStatic && info.type!=MemType_CodeMutable &&
+        info.type!=MemType_ModuleCodeStatic && info.type!=MemType_ModuleCodeMutable) {
+        m->rc=MAKERESULT(Module_Libnx,LibnxError_BadInput); return false;
+    }
+    if (info.perm&Perm_R) { memcpy(out,(const void *)address,size); return true; }
+    // Never dereference X-only text. Read only the module headers through RO's
+    // existing code-read endpoint, leaving game text/permissions unchanged.
+    if (!(info.perm&Perm_X)) {
+        m->rc=MAKERESULT(Module_Libnx,LibnxError_BadInput); return false;
+    }
+    if (!serviceIsActive(&m->memory)) {
+        Result rc=open_module_memory(m);
+        if (R_FAILED(rc)) { m->rc=rc; return false; }
+    }
+    Result rc=kaihenReadApplicationMemory(&m->memory,CUR_PROCESS_HANDLE,address,out,size);
+    if (R_FAILED(rc)) m->rc=rc;
+    return R_SUCCEEDED(rc);
+}
+static int find_modules(CodeModule *out,int max,Service *ro,DpModuleScan *scan,Result *result) {
+    ModuleMemory memory={.ro=ro};
+    DpModuleReader reader={&memory,module_query,module_read};
+    unsigned count=dp_scan_modules(&reader,out,(unsigned)max,scan);
+    if (serviceIsActive(&memory.memory)) serviceClose(&memory.memory);
+    *result=memory.rc;
+    return (int)count;
 }
 
 static u64 resolve(const CodeModule *module, u64 value)
@@ -411,8 +441,7 @@ static void hook_relocations(HookContext *context, const CodeModule *module, u64
 
 static void hook_module(HookContext *context, const CodeModule *module, u32 wanted_mask)
 {
-    const Mod0 *mod0 = (const Mod0 *)module->mod0;
-    const ElfDyn *dyn = (const ElfDyn *)(module->mod0 + (s64)mod0->dynamic);
+    const ElfDyn *dyn = (const ElfDyn *)module->dynamic;
     u64 jmprel = 0, pltrelsz = 0, rela = 0, relasz = 0, symtab = 0, strtab = 0, strsz = 0;
     bool terminated = false;
     for (int i = 0; i < 512; i++) {
@@ -501,7 +530,9 @@ __attribute__((visibility("hidden"))) void dockperfHookInit(void)
         return;
     }
     static CodeModule modules[MAX_CODE_MODULES];
-    const int module_count = find_modules(modules, MAX_CODE_MODULES);
+    DpModuleScan scan;
+    Result scan_rc=0;
+    const int module_count = find_modules(modules, MAX_CODE_MODULES,&ro,&scan,&scan_rc);
     DockPerfModuleRegistration registration = {
         .protocol = DOCKPERF_PROTOCOL_VERSION,
         .module_version = MODULE_VERSION,
@@ -509,8 +540,8 @@ __attribute__((visibility("hidden"))) void dockperfHookInit(void)
         .mailbox_address = (u64)&dockperfMailbox,
     };
     // rtld is the lowest module and main the next.
-    if (module_count >= 2)
-        find_build_id(&modules[1], registration.build_id);
+    for (int i=0;i<module_count;i++)
+        if (modules[i].base==scan.main_base) find_build_id(&modules[i],registration.build_id);
     DockPerfModuleReply reply;
     if (R_FAILED(serviceDispatchInOut(&backend, DockPerfCommand_ModuleRegister, registration, reply)) ||
         reply.protocol != DOCKPERF_PROTOCOL_VERSION) {
@@ -537,6 +568,11 @@ __attribute__((visibility("hidden"))) void dockperfHookInit(void)
                             .kind = DockPerfReport_Hooks, .scan_flags = DockPerfScan_Present } };
     if (!module_count) context.report.scan_flags |= DockPerfScan_NoModules;
     if (module_count == MAX_CODE_MODULES) context.report.scan_flags |= DockPerfScan_ModuleLimit;
+    if (scan.execute_only) context.report.scan_flags |= DockPerfScan_ExecuteOnly;
+    if (scan.read_failures) {
+        context.report.scan_flags |= DockPerfScan_HeaderReadFailed;
+        context.report.last_rc=scan_rc;
+    }
     if (dockperf_session_enabled(&reply)) {
         fill_hooks();
         const u64 self = (u64)__module_start;

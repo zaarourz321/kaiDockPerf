@@ -14,7 +14,7 @@ mkdir -p "$stage/sd/kaihen/plugins/dockperf" "$stage/sd/switch/.overlays"
 cp backend/build/dockperf.nso "$stage/sd/kaihen/plugins/dockperf/"
 cp ui/build/dockperf-ui.nro "$stage/sd/switch/"
 cp overlay/DockPerf.ovl "$stage/sd/switch/.overlays/"
-zip_path="$root/dist/kaiDockPerf-$version.zip"
-(cd "$stage" && zip -qr release.zip sd)
+zip_path="$root/dist/kaiDockPerf-$version-SD.zip"
+(cd "$stage/sd" && zip -qr "$stage/release.zip" kaihen switch)
 mv "$stage/release.zip" "$zip_path"
 echo "$zip_path"

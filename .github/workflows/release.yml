@@ -25,7 +25,7 @@ jobs:
         run: |
           if [ "$GITHUB_REF_TYPE" = tag ]; then version=$GITHUB_REF_NAME; else version=$(git describe --tags --always); fi
           sh tools/release.sh "$version"
-          echo "zip=dist/kaiDockPerf-${version#v}.zip" >> "$GITHUB_OUTPUT"
+          echo "zip=dist/kaiDockPerf-${version#v}-SD.zip" >> "$GITHUB_OUTPUT"
           echo "name=kaiDockPerf-${version#v}" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
@@ -36,7 +36,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "Release already published; keeping its tested assets and curated notes."
+            exit 0
+          fi
           gh release create "$GITHUB_REF_NAME" "${{ steps.pack.outputs.zip }}" \
             --title "kaiDockPerf $GITHUB_REF_NAME" \
-            --notes "Fork of skyerday/kaiDockPerf, maintained by ZaarourZ. Contains only the NSO, graphical NRO and UltraHand overlay. The module is embedded in the NRO. No repair tool. See the README for installation, changes, original credits and limitations." \
-            --generate-notes
+            --notes-file RELEASE_NOTES.md

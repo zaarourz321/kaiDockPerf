@@ -11,7 +11,17 @@ enum { ClockUnavailable=0xD101,ClockRestore=0xD102 };
 static Result sky_open(Service *out,bool *present) {
     Service ro={0},hen={0};*present=false;
     Result rc=kaihenGetRoSession(&ro);
+    bool own_ro=false;
+    // Native plugins receive SM/FS handles, not hbloader's ldr:ro override.
+    // Bind a temporary session instead of treating that missing override as
+    // failure to find SkyOC. Never close hbloader's borrowed session.
+    if(rc==MAKERESULT(Module_Libnx,LibnxError_NotFound)) {
+        rc=smGetService(&ro,"ldr:ro");
+        own_ro=R_SUCCEEDED(rc);
+        if(R_SUCCEEDED(rc))rc=kaihenAttachProcess(&ro);
+    }
     if(R_SUCCEEDED(rc))rc=kaihenOpenHomebrewSession(&ro,&hen);
+    if(own_ro)serviceClose(&ro);
     if(R_FAILED(rc))return rc;
     HenPluginName name={0};memcpy(name.name,"sky-clk",8);
     rc=henOpenPlugin(&hen,&name,out);serviceClose(&hen);

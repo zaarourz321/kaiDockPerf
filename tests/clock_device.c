@@ -4,18 +4,19 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
-static bool present,uncapped,boost,fail_once,sky_fail,apm_noop;
+static bool present,uncapped,boost,fail_once,sky_fail,apm_noop,missing_override;
 static unsigned active_services,active_clocks,initialized,native_writes,sky_writes,probes,resets;
 static uint32_t hz[3],overrides[5];
-Result kaihenGetRoSession(Service *s){s->session=1;probes++;return 0;}
-Result kaihenOpenHomebrewSession(Service *r,Service *s){assert(r->session==1);s->session=2;active_services++;return 0;}
+Result kaihenGetRoSession(Service *s){probes++;if(missing_override)return MAKERESULT(Module_Libnx,LibnxError_NotFound);s->session=1;return 0;}
+Result kaihenAttachProcess(Service *s){assert(s->session==5);return 0;}
+Result kaihenOpenHomebrewSession(Service *r,Service *s){assert(r->session==1||r->session==5);s->session=2;active_services++;return 0;}
 Result henOpenPlugin(Service *h,const HenPluginName *n,Service *s){
     assert(h->session==2&&!strcmp(n->name,"sky-clk"));
     if(!present)return MAKERESULT(Module_Libnx,LibnxError_NotFound);
     s->session=3;active_services++;return 0;
 }
-void serviceClose(Service *s){assert(s->session>=2&&s->session<=4&&active_services);active_services--;s->session=0;}
-Result smGetService(Service *s,const char *name){assert(!strcmp(name,"apm:sys"));s->session=4;active_services++;return 0;}
+void serviceClose(Service *s){assert(s->session>=2&&s->session<=5&&active_services);active_services--;s->session=0;}
+Result smGetService(Service *s,const char *name){assert(!strcmp(name,"apm:sys")||!strcmp(name,"ldr:ro"));s->session=!strcmp(name,"ldr:ro")?5:4;active_services++;return 0;}
 Result clkrstInitialize(void){initialized++;return 0;}
 void clkrstExit(void){assert(initialized);initialized--;}
 Result clkrstOpenSession(ClkrstSession *s,PcvModuleId i,unsigned mode){assert(mode==3&&i<=2);s->index=i;active_clocks++;return 0;}
@@ -66,6 +67,7 @@ int main(void){
     DpCore c=setup();DpClockOwner owner={0};DockPerfClockStatus status;
     c.settings.clock_control.owner=0;dp_clock_tick(&owner,&c,&status,false);
     assert(!native_writes&&!sky_writes&&!probes);clean();
+    missing_override=true;
     c.settings.clock_control.owner=1;boost=true;dp_clock_tick(&owner,&c,&status,false);
     assert(!native_writes&&status.backend==3&&!status.result);clean();boost=false;
     DockPerfClockTable gpu=c.clock_tables[1];c.clock_tables[1].count=0;

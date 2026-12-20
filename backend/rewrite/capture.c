@@ -10,6 +10,14 @@ static bool directory(const char *path) {
     struct stat st;
     return errno==EEXIST && !stat(path,&st) && S_ISDIR(st.st_mode);
 }
+void dp_capture_note(DpCapture *c,const char *stage,uint64_t address,uint32_t result) {
+    if (c->manifest) {
+        fprintf(c->manifest,"stage=%s address=0x%016llX result=0x%08X pid=%llu lookup_attempt=%u\n",
+            stage,(unsigned long long)address,result,(unsigned long long)c->status.process_id,
+            c->lookup_retries+1);
+        fflush(c->manifest);
+    }
+}
 void dp_capture_finish(DpCapture *c,uint32_t state,uint32_t result) {
     if (c->part) {
         if (fclose(c->part) && !result) result=DpCaptureIo;

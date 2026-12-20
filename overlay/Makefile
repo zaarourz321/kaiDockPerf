@@ -7,7 +7,7 @@ include $(DEVKITPRO)/libounce/switch2_rules
 export CPPFLAGS := -I$(TOPDIR)/../third_party/kaihen/libkaihen/include $(CPPFLAGS)
 APP_TITLE := DockPerf
 APP_AUTHOR := Zaarour
-APP_VERSION := 3.2.4
+APP_VERSION := 3.2.5
 TARGET := DockPerf
 BUILD := build
 NO_ICON := 1

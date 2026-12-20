@@ -27,6 +27,7 @@ typedef struct {
     char directory[256],partial[320],complete[320];
     uint64_t scan_address,position,total;
     unsigned queries,map_count,part_index;
+    unsigned lookup_retries;
     DpCaptureRegion maps[128];
     DpCaptureModule modules[32];
     unsigned module_index[128];
@@ -35,4 +36,5 @@ typedef struct {
 bool dp_capture_begin(DpCapture *,const DockPerfCaptureStatus *);
 void dp_capture_step(DpCapture *,const DpCaptureMemory *);
 void dp_capture_finish(DpCapture *,uint32_t,uint32_t);
+void dp_capture_note(DpCapture *,const char *,uint64_t,uint32_t);
 void dp_capture_device_step(DpCapture *);

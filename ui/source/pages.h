@@ -15,7 +15,7 @@ static void bar(const char *title,const char *keys){
         label(84,y+36,181,22,fg,"%s",sections[i]);
     }
     box(34,553,218,1,0,LINE);
-    label(35,591,228,18,WHITE,"DockPerf   /   3.2.4");
+    label(35,591,228,18,WHITE,"DockPerf   /   3.2.5");
     label(35,621,230,16,DIM,"Switch 2     +     kaiHEN");
     label(330,77,637,38,WHITE,"%s",title);
     bool online=app.client.state==ClientOnline;

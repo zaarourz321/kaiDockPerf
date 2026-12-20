@@ -4,7 +4,7 @@ A fork of [skyerday/kaiDockPerf](https://github.com/skyerday/kaiDockPerf), origi
 
 This Switch 2 homebrew plugin lets supported games query a selected System, Docked, Handheld or Handheld+ mode. Use the graphical NRO to configure defaults, game profiles and module loading, or use the UltraHand-compatible overlay while playing. **SkyOC owns the clock rates**: this fork does not write CPU/GPU/memory clocks or wait for a target frequency.
 
-The current diagnostic build is backend **v18**, NRO **3.2.4**, game-side module **v3** with extended hook reports, and overlay **3.2.4**, with the overlay's Plugin Start/Stop feature removed. Its host tests pass; console verification of this diagnostic update is pending.
+The current diagnostic build is backend **v19**, NRO **3.2.5**, game-side module **v3** with extended hook reports, and overlay **3.2.5**, with the overlay's Plugin Start/Stop feature removed. Its host tests pass; console verification of this diagnostic update is pending.
 
 ## Download and installation
 
@@ -55,7 +55,7 @@ Old modules remain accepted, including CMIF padding. Their reports are labeled `
 
 ## Capture a game's executable sections
 
-The NRO's **Diagnostics** page can collect the code needed to investigate unsupported hook layouts. It needs the matching v18 NSO, plus the existing game module installed and enabled. Copy the new binaries and restart kaiHEN before arming a capture.
+The NRO's **Diagnostics** page can collect the code needed to investigate unsupported hook layouts. It needs backend v18 or newer, plus the existing game module installed and enabled. Use the matching v19 NSO for startup-stage diagnostics. Copy the new binaries and restart kaiHEN before arming a capture.
 
 1. Select **Capture next game launch**, confirm, then exit the NRO.
 2. Start the affected game normally, keeping the same kaiHEN session running. The next fresh DockPerf module registration starts a one-shot capture. Rebooting or reloading kaiHEN discards an armed request.
@@ -67,7 +67,7 @@ Each folder contains `manifest.txt`, `memory-map.tsv` and raw `module-XX-ADDRESS
 
 The collector reads initialized module text, read-only data and initialized writable data; it excludes heap and BSS, caps output at 512 MiB, 128 regions and 32 modules, and bounds map queries. It does not freeze or write game memory, so mutable data is a live, non-atomic observation. Capture IO runs outside the IPC lock. Memory-service sessions and process handles close after each bounded batch. Cancellation is handled between batches. Old NRO/overlay commands stay compatible; the new Diagnostics page requires backend v18.
 
-Capture errors `0xD001` (filesystem), `0xD002` (unsupported/malformed layout), `0xD003` (capture limit), `0xD004` (no eligible modules) and `0xD005` (registered game gone) are local diagnostics. Other results are preserved from kaiHEN's memory service. A capture read failure does not enable any speculative hook or patch.
+Capture errors `0xD001` (filesystem), `0xD002` (unsupported/malformed layout), `0xD003` (capture limit), `0xD004` (no eligible modules) and `0xD005` (registered game gone) are local diagnostics. Other results are preserved from kaiHEN's memory service. Since v19, manifest `stage=` lines distinguish opening `ro:dmnt`, acquiring the pinned application process, querying memory and reading memory. They record the failing address, PID and raw result, and flush immediately. Initial process-lookup NotFound is retried at most three times, between normal worker cycles; other operations fail directly. All handles and sessions close on every attempt. A capture read failure does not enable any speculative hook or patch.
 
 ## Build and tests
 
@@ -82,7 +82,7 @@ Use the ounce-devkit Docker image:
 
 Or build, test and package only the three deliverables:
 
-    sh tools/release.sh v18
+    sh tools/release.sh v19
 
 The submodule pins kaiHEN to 8469ea96a3d8e48794cde96dbea1d62619b32053. The vendored libultrahand source is documented in [DEPENDENCIES.md](DEPENDENCIES.md). Build scripts use repository-relative paths; no sibling workspace checkout or unpublished kaiHEN reload changes are required.
 

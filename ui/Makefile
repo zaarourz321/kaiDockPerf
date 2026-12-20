@@ -9,7 +9,7 @@ include $(LIBOUNCE)/switch2_cpu.mk
 PREFIX := $(DEVKITPRO)/devkitA64/bin/aarch64-none-elf-
 TARGET := dockperf-ui
 OUT := build
-VERSION ?= 3.2.4
+VERSION ?= 3.2.5
 MODULE := ../hook/build/subsdk
 ARCH := $(SWITCH2_CPU) -mtp=soft -fPIE
 CFLAGS := $(ARCH) -std=gnu11 -O2 -Wall -Wextra -Werror -ffunction-sections -fdata-sections -MMD -MP \

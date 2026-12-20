@@ -14,3 +14,6 @@ c++ -std=gnu++17 -Wall -Wextra -Werror -fsanitize=address,undefined -Icommon -Iu
 cc -std=gnu11 -Wall -Wextra -Werror -fsanitize=address,undefined -Icommon \
   tests/capture.c backend/rewrite/capture.c -o "$test_dir/capture"
 "$test_dir/capture"
+cc -std=gnu11 -Wall -Wextra -Werror -fsanitize=address,undefined -Itests/capture_mock -Icommon \
+  tests/capture_device.c backend/rewrite/capture.c backend/rewrite/capture_device.c -o "$test_dir/capture-device"
+"$test_dir/capture-device"

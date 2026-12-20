@@ -1,3 +1,9 @@
+# v19 capture startup diagnostics (NRO/overlay 3.2.5)
+
+- A console capture failed with `0x1359` and zero copied bytes before producing any memory-map rows. The v18 manifest did not identify the failing startup call; no root cause or hook fix is claimed from that result.
+- Flush precise startup/query/read stages, failed addresses and raw results to the manifest. Retry initial application-process lookup NotFound at most three times, keeping the same PID and releasing all sessions/handles on every attempt. Other failures and partially read jobs are not retried.
+- Test the actual capture adapter with injected open-service, process-lookup, query and read failures, including retry limits, stage output and handle/session cleanup.
+
 # v18 runtime-code capture (NRO/overlay 3.2.4)
 
 - Add an NRO Diagnostics page with Capture running game, Capture next game launch, cancellation, progress and error reporting.

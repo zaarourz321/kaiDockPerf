@@ -4,9 +4,9 @@ Choose how supported Switch 2 games behave in handheld play: **System, Docked, H
 
 Based on **[kaiDockPerf by skyerday](https://github.com/skyerday/kaiDockPerf)**. Fork enhancements and maintenance by **[ZaarourZ](https://github.com/zaarourz321)**. The original author's credits, license and project history are retained.
 
-**[Download the latest release](https://github.com/zaarourz321/kaiDockPerf/releases/latest)** — choose `kaiDockPerf-3.3.0-SD.zip` for installation.
+**[Download the latest release](https://github.com/zaarourz321/kaiDockPerf/releases/latest)** — choose `kaiDockPerf-3.3.1-SD.zip` for installation.
 
-Release **3.3.0** includes NRO/overlay **3.3.0** and backend **v21**. External clock control is the default. The optional managed-clock feature is pending console validation.
+Release **3.3.1** includes NRO/overlay **3.3.0** and backend **v22**. External clock control is the default. The optional managed-clock feature is pending console validation.
 
 ## What this fork adds
 
@@ -27,7 +27,7 @@ The release contains a backend NSO, a graphical NRO and an UltraHand overlay. Th
 
 ## Install
 
-1. Download `kaiDockPerf-3.3.0-SD.zip` from [Releases](https://github.com/zaarourz321/kaiDockPerf/releases/latest).
+1. Download `kaiDockPerf-3.3.1-SD.zip` from [Releases](https://github.com/zaarourz321/kaiDockPerf/releases/latest).
 2. Extract it to the **SD card root**, merging the `kaihen` and `switch` folders. The files should be:
 
    | File | SD location |
@@ -98,7 +98,7 @@ With the `ounce-devkit:latest` Docker image available:
 ```sh
 git clone --recurse-submodules https://github.com/zaarourz321/kaiDockPerf.git
 cd kaiDockPerf
-sh tools/release.sh 3.3.0
+sh tools/release.sh 3.3.1
 ```
 
 This builds the backend, module, NRO and overlay, runs the host tests and creates the SD ZIP. See [DEPENDENCIES.md](DEPENDENCIES.md) for the pinned toolchain, kaiHEN and overlay dependencies.

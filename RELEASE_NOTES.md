@@ -1,4 +1,4 @@
-# kaiDockPerf 3.3.0 — ZaarourZ fork
+# kaiDockPerf 3.3.1 — ZaarourZ fork
 
 A Switch 2 mode-control plugin with a graphical NRO and an UltraHand overlay. Based on **[kaiDockPerf by skyerday](https://github.com/skyerday/kaiDockPerf)**, with fork enhancements maintained by **[ZaarourZ](https://github.com/zaarourz321)**.
 
@@ -15,7 +15,7 @@ A Switch 2 mode-control plugin with a graphical NRO and an UltraHand overlay. Ba
 
 ## Installation
 
-1. Download **kaiDockPerf-3.3.0-SD.zip** and extract it to the **SD root**. Merge the `kaihen` and `switch` folders.
+1. Download **kaiDockPerf-3.3.1-SD.zip** and extract it to the **SD root**. Merge the `kaihen` and `switch` folders.
 2. Start/restart kaiHEN and open DockPerf from hbmenu.
 3. Select **Module → Install DockPerf live module**, then set the desired game's module entry to **On**. Do not enable your kaiHEN/autoloader startup host. LayeredFS must be enabled.
 4. Restart the console, start kaiHEN and launch the selected game normally.
@@ -35,7 +35,7 @@ External control is the default. Managed-clock operation is pending console vali
 
 | Component | SD path |
 |---|---|
-| Backend v21 | `/kaihen/plugins/dockperf/dockperf.nso` |
+| Backend v22 | `/kaihen/plugins/dockperf/dockperf.nso` |
 | Graphical NRO 3.3.0 | `/switch/dockperf-ui.nro` |
 | UltraHand overlay 3.3.0 | `/switch/.overlays/DockPerf.ovl` |
 

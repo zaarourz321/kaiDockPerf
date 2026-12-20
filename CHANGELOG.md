@@ -1,6 +1,6 @@
 # Release features
 
-## 3.3.0
+## 3.3.1
 
 - Optional Clock selection in the NRO and overlay: SkyOC / External or DockPerf.
 - CPU/GPU/memory targets from runtime tables and SkyOC's range tables, including higher GPU and hardware-dependent RAM rates.
@@ -8,7 +8,7 @@
 - Default and per-game/build targets, default/uncapped power policies, battery/temperature checks and OS boost handling.
 - Requested/observed clock status, rollback on write errors and queued settings with no hardware or file IO in IPC handlers.
 
-Backend v21, NRO/overlay 3.3.0. External clock control remains the default. Console validation of managed-clock operation is pending.
+Backend v22, NRO/overlay 3.3.0. External clock control remains the default. Console validation of managed-clock operation is pending.
 
 ## 3.2.6
 

@@ -26,7 +26,7 @@ static void name_programs(InstalledProgram *programs, unsigned count)
 {
     if (!count)
         return;
-    u64 ids[INSTALLED_MAX];
+    u64 ids[TITLE_BATCH];
     for (unsigned i = 0; i < count; i++)
         ids[i] = programs[i].program_id;
     const size_t size = 0x100000; // transfer memory: 1 MiB, page aligned
@@ -81,7 +81,10 @@ unsigned installed_load(InstalledProgram *out, unsigned max)
             }
             offset += got;
         }
-        name_programs(out, count);
+        for(unsigned i=0;i<count;i+=TITLE_BATCH){
+            unsigned n=count-i;
+            name_programs(out+i,n>TITLE_BATCH?TITLE_BATCH:n);
+        }
         nsExit();
     }
     // KaiVesper hosts with a folder on SD, marked, and added when ns does not list them.

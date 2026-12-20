@@ -6,7 +6,10 @@
 #include <switch.h>
 #include <dockperf/protocol.h>
 
-#include "../../backend/source/config.h"
+#include "../../backend/rewrite/settings.h"
+#define CPU_MAX_HZ DP_CPU_CAP
+#define GPU_MAX_HZ DP_GPU_CAP
+#define MEM_MAX_HZ DP_MEM_CAP
 
 #define DOCKPERF_CONFIG_PATH "sdmc:/kaihen/config/dockperf.ini"
 
@@ -21,13 +24,16 @@ typedef struct {
     Result open_rc;            // why the backend could not be reached
     u32 protocol, backend_version;
     Service backend;
-    Config file;               // offline: dockperf.ini as loaded
-    ConfigReport report;
+    DpSettings file;
 } Client;
 
+unsigned client_battery_min(Client *client);
+Result client_save_defaults(Client *client, const DockPerfProfile *profile, unsigned pct);
 void client_open(Client *client);
 void client_close(Client *client);
 bool client_writable(const Client *client);
+bool client_global(Client *, DockPerfGlobal *);
+Result client_set_global(Client *, const DockPerfGlobal *);
 
 bool client_status(Client *client, DockPerfStatus *out);
 bool client_log_info(Client *client, DockPerfLogInfo *out);

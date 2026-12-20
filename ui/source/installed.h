@@ -6,7 +6,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define INSTALLED_MAX 128 // as KaiVesper lists
+#define INSTALLED_MAX 1024
+#define TITLE_BATCH 128
 #define INSTALLED_NAME_SIZE 64
 
 typedef struct {

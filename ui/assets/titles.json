@@ -1,0 +1,3385 @@
+{
+  "source": "https://switchbrew.org/wiki/Switch_2:_Title_list/Games",
+  "revision": 15760,
+  "rows": 484,
+  "titles": [
+    {
+      "id": "010015100B514000",
+      "kind": "edition_base",
+      "names": [
+        "Super Mario Bros.™ Wonder – Nintendo Switch™ 2 Edition + Meetup in Bellabel Park"
+      ]
+    },
+    {
+      "id": "010019A01E2F2000",
+      "kind": "edition_base",
+      "names": [
+        "Metroid Prime™ 4: Beyond – Nintendo Switch™ 2 Edition"
+      ]
+    },
+    {
+      "id": "01004D300C5AE000",
+      "kind": "edition_base",
+      "names": [
+        "Kirby™ and the Forgotten Land – Nintendo Switch™ 2 Edition + Star-Crossed World"
+      ]
+    },
+    {
+      "id": "01006F8002326000",
+      "kind": "edition_base",
+      "names": [
+        "Animal Crossing™: New Horizons – Nintendo Switch™ 2 Edition"
+      ]
+    },
+    {
+      "id": "01007EF00011E000",
+      "kind": "edition_base",
+      "names": [
+        "The Legend of Zelda™: Breath of the Wild – Nintendo Switch™ 2 Edition"
+      ]
+    },
+    {
+      "id": "0100965017338000",
+      "kind": "edition_base",
+      "names": [
+        "Super Mario Party™ Jamboree – Nintendo Switch™ 2 Edition + Jamboree TV"
+      ]
+    },
+    {
+      "id": "0100B7C00933A000",
+      "kind": "edition_base",
+      "names": [
+        "Pikmin™ 4 – Nintendo Switch™ 2 Edition + Dandori Academy"
+      ]
+    },
+    {
+      "id": "0100F2C0115B6000",
+      "kind": "edition_base",
+      "names": [
+        "The Legend of Zelda™: Tears of the Kingdom – Nintendo Switch™ 2 Edition"
+      ]
+    },
+    {
+      "id": "0100F43008C44000",
+      "kind": "edition_base",
+      "names": [
+        "Pokémon™ Legends: Z-A – Nintendo Switch™ 2 Edition"
+      ]
+    },
+    {
+      "id": "040000B024672000",
+      "kind": "application",
+      "names": [
+        "Console Archives MAGMAX"
+      ]
+    },
+    {
+      "id": "04000170288DC000",
+      "kind": "application",
+      "names": [
+        "Echo Weaver"
+      ]
+    },
+    {
+      "id": "0400018025B92000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 ROC'N ROPE"
+      ]
+    },
+    {
+      "id": "04000220234BA000",
+      "kind": "application",
+      "names": [
+        "DRAGON QUEST I & II HD-2D Remake"
+      ]
+    },
+    {
+      "id": "0400029028B0E000",
+      "kind": "application",
+      "names": [
+        "Decollate Decoration"
+      ]
+    },
+    {
+      "id": "040002D02752C000",
+      "kind": "application",
+      "names": [
+        "SPRAWL zero"
+      ]
+    },
+    {
+      "id": "04000360270F4000",
+      "kind": "application",
+      "names": [
+        "The Necromancer's Tale"
+      ]
+    },
+    {
+      "id": "040003901FBC2000",
+      "kind": "application",
+      "names": [
+        "Survival Kids"
+      ]
+    },
+    {
+      "id": "040003C023FC4000",
+      "kind": "application",
+      "names": [
+        "LEGO® Batman™: Legacy of the Dark Knight"
+      ]
+    },
+    {
+      "id": "04000470212CE000",
+      "kind": "application",
+      "names": [
+        "Kunitsu-Gami: Path of the Goddess"
+      ]
+    },
+    {
+      "id": "040004B024908000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 VIDEO HUSTLER"
+      ]
+    },
+    {
+      "id": "040004C027E4C000",
+      "kind": "application",
+      "names": [
+        "Constance"
+      ]
+    },
+    {
+      "id": "040004F027560000",
+      "kind": "application",
+      "names": [
+        "Orbitals: Global Friend's Pass"
+      ]
+    },
+    {
+      "id": "04000510239A8000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives2 AIR COMBAT 22"
+      ]
+    },
+    {
+      "id": "0400054025D02000",
+      "kind": "application",
+      "names": [
+        "Rushing Beat X: Return of Brawl Brothers"
+      ]
+    },
+    {
+      "id": "0400056025574000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 Tatakae! Big Fighter"
+      ]
+    },
+    {
+      "id": "0400063028FA2000",
+      "kind": "application",
+      "names": [
+        "Trinity Trigger DX"
+      ]
+    },
+    {
+      "id": "04000730260A0000",
+      "kind": "application",
+      "names": [
+        "Jotunnslayer: Hordes of Hel"
+      ]
+    },
+    {
+      "id": "0400077027D24000",
+      "kind": "application",
+      "names": [
+        "Console Archives BUBBLE BOBBLE"
+      ]
+    },
+    {
+      "id": "040007C026F72000",
+      "kind": "application",
+      "names": [
+        "NOSTALGIC TRAIN"
+      ]
+    },
+    {
+      "id": "0400083024FF0000",
+      "kind": "application",
+      "names": [
+        "Diablo® IV: Age of Hatred Collection"
+      ]
+    },
+    {
+      "id": "04000A3024F22000",
+      "kind": "application",
+      "names": [
+        "Darwin's Paradox!"
+      ]
+    },
+    {
+      "id": "04000A8024AEE000",
+      "kind": "application",
+      "names": [
+        "GRID™ Legends: Deluxe Edition"
+      ]
+    },
+    {
+      "id": "04000B0024B12000",
+      "kind": "application",
+      "names": [
+        "UNDERWARD: LASTBOSS, Genius Gyaru Doctor"
+      ]
+    },
+    {
+      "id": "04000B4027D7E000",
+      "kind": "application",
+      "names": [
+        "Momento"
+      ]
+    },
+    {
+      "id": "04000D0027188000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 POLARIS"
+      ]
+    },
+    {
+      "id": "04000D9025B16000",
+      "kind": "application",
+      "names": [
+        "Minecraft Dungeons II"
+      ]
+    },
+    {
+      "id": "04000DD026A96000",
+      "kind": "application",
+      "names": [
+        "Console Archives TOUKI DENSHOU ANGEL EYES"
+      ]
+    },
+    {
+      "id": "04000DE025BF6000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 SPACE INVADERS PART II"
+      ]
+    },
+    {
+      "id": "04000DE027BEC000",
+      "kind": "application",
+      "names": [
+        "Resident Evil 3"
+      ]
+    },
+    {
+      "id": "04000E1023AB4000",
+      "kind": "application",
+      "names": [
+        "Bandit Trap"
+      ]
+    },
+    {
+      "id": "04000E9024DDA000",
+      "kind": "application",
+      "names": [
+        "Ys X: Proud Nordics"
+      ]
+    },
+    {
+      "id": "04000EE026672000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 Rave Racer"
+      ]
+    },
+    {
+      "id": "04000EF028608000",
+      "kind": "application",
+      "names": [
+        "Dogpile"
+      ]
+    },
+    {
+      "id": "04000F4027E30000",
+      "kind": "application",
+      "names": [
+        "Model Debut4"
+      ]
+    },
+    {
+      "id": "04000FA027E8E000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 V'BALL"
+      ]
+    },
+    {
+      "id": "04000FC022CC8000",
+      "kind": "application",
+      "names": [
+        "Cyberpunk 2077: Ultimate Edition"
+      ]
+    },
+    {
+      "id": "040010002804A000",
+      "kind": "application",
+      "names": [
+        "BRIGANDINE ABYSS"
+      ]
+    },
+    {
+      "id": "0400101024F7A000",
+      "kind": "application",
+      "names": [
+        "Resident Evil 7 biohazard Gold Edition"
+      ]
+    },
+    {
+      "id": "04001040243D4000",
+      "kind": "application",
+      "names": [
+        "The Legend of Heroes: Trails beyond the Horizon"
+      ]
+    },
+    {
+      "id": "0400114025CCA000",
+      "kind": "application",
+      "names": [
+        "Shadow Tactics: Blades of the Shogun"
+      ]
+    },
+    {
+      "id": "0400125024470000",
+      "kind": "application",
+      "names": [
+        "Console Archives NOBUNAGA'S AMBITION"
+      ]
+    },
+    {
+      "id": "040012F028BC2000",
+      "kind": "application",
+      "names": [
+        "The Witcher 3: Wild Hunt — Remastered"
+      ]
+    },
+    {
+      "id": "0400135024684000",
+      "kind": "application",
+      "names": [
+        "Console Archives Ninja-Kid II"
+      ]
+    },
+    {
+      "id": "040013C024128000",
+      "kind": "application",
+      "names": [
+        "Atelier Ryza: Ever Darkness & the Secret Hideout DX"
+      ]
+    },
+    {
+      "id": "0400152025A96000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 THE OUTFOXIES"
+      ]
+    },
+    {
+      "id": "0400160026F40000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 KONAMI GT"
+      ]
+    },
+    {
+      "id": "040016E025052000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 GEE BEE"
+      ]
+    },
+    {
+      "id": "0400172024E7A000",
+      "kind": "application",
+      "names": [
+        "Overwatch®"
+      ]
+    },
+    {
+      "id": "040019C028C6E000",
+      "kind": "application",
+      "names": [
+        "CloverPit"
+      ]
+    },
+    {
+      "id": "04001A3028890000",
+      "kind": "application",
+      "names": [
+        "Clive Barker's Hellraiser: Revival"
+      ]
+    },
+    {
+      "id": "04001B102590C000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 MIDNIGHT LANDING"
+      ]
+    },
+    {
+      "id": "04001B602909A000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 CRAZY BALLOON"
+      ]
+    },
+    {
+      "id": "04001BD027712000",
+      "kind": "application",
+      "names": [
+        "Vampire Crawlers: The Turbo Wildcard from Vampire Survivors"
+      ]
+    },
+    {
+      "id": "04001CD025B68000",
+      "kind": "application",
+      "names": [
+        "Octopath Traveler™"
+      ]
+    },
+    {
+      "id": "04001DF022CE6000",
+      "kind": "application",
+      "names": [
+        "KINGDOM HEARTS III + Re Mind (DLC)"
+      ]
+    },
+    {
+      "id": "04001F2025DCC000",
+      "kind": "application",
+      "names": [
+        "Smalland: Survive the Wilds"
+      ]
+    },
+    {
+      "id": "0400207026A48000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 ADVENTURE CANOE"
+      ]
+    },
+    {
+      "id": "0400208024DFE000",
+      "kind": "application",
+      "names": [
+        "MY HERO ACADEMIA: All's Justice"
+      ]
+    },
+    {
+      "id": "040021E02594A000",
+      "kind": "application",
+      "names": [
+        "The Disney Afternoon Collection"
+      ]
+    },
+    {
+      "id": "0400224023CF8000",
+      "kind": "application",
+      "names": [
+        "Relayer Advanced Definitive Edition"
+      ]
+    },
+    {
+      "id": "040022A0261D8000",
+      "kind": "application",
+      "names": [
+        "Console Archives Rhapsody: A Musical Adventure"
+      ]
+    },
+    {
+      "id": "04002310235C2000",
+      "kind": "application",
+      "names": [
+        "Handy Hockey"
+      ]
+    },
+    {
+      "id": "040023502410A000",
+      "kind": "application",
+      "names": [
+        "Cronos: The New Dawn"
+      ]
+    },
+    {
+      "id": "0400245021D2C000",
+      "kind": "application",
+      "names": [
+        "Yoshi and the Mysterious Book"
+      ]
+    },
+    {
+      "id": "040024F0275F2000",
+      "kind": "application",
+      "names": [
+        "The Legend of Heroes: Trails to Azure"
+      ]
+    },
+    {
+      "id": "04002550248C4000",
+      "kind": "application",
+      "names": [
+        "Content Warning"
+      ]
+    },
+    {
+      "id": "0400255024C1C000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 TOKYO WARS"
+      ]
+    },
+    {
+      "id": "0400255025990000",
+      "kind": "application",
+      "names": [
+        "Ultimate Sheep Raccoon"
+      ]
+    },
+    {
+      "id": "0400256024344000",
+      "kind": "application",
+      "names": [
+        "Gear.Club Unlimited 3"
+      ]
+    },
+    {
+      "id": "040025902298A000",
+      "kind": "application",
+      "names": [
+        "Little Nightmares II Enhanced Edition"
+      ]
+    },
+    {
+      "id": "040025D02743A000",
+      "kind": "application",
+      "names": [
+        "Sektori"
+      ]
+    },
+    {
+      "id": "040026002669C000",
+      "kind": "application",
+      "names": [
+        "Wanderstop"
+      ]
+    },
+    {
+      "id": "040026802427E000",
+      "kind": "application",
+      "names": [
+        "The Rogue Prince of Persia™"
+      ]
+    },
+    {
+      "id": "040027D028688000",
+      "kind": "application",
+      "names": [
+        "Mind Diver"
+      ]
+    },
+    {
+      "id": "0400288028C8C000",
+      "kind": "application",
+      "names": [
+        "Parkasaurus: Dinoluxe Edition"
+      ]
+    },
+    {
+      "id": "040029202747A000",
+      "kind": "application",
+      "names": [
+        "Balatro"
+      ]
+    },
+    {
+      "id": "0400299025B08000",
+      "kind": "application",
+      "names": [
+        "Console Archives Doraemon"
+      ]
+    },
+    {
+      "id": "040029A01D3E0000",
+      "kind": "application",
+      "names": [
+        "Nintendo GameCube™ – Nintendo Classics"
+      ]
+    },
+    {
+      "id": "040029D02823A000",
+      "kind": "application",
+      "names": [
+        "Spooky Spirit Shooting Gallery for Nintendo Switch 2"
+      ]
+    },
+    {
+      "id": "04002A6027344000",
+      "kind": "application",
+      "names": [
+        "Junkster"
+      ]
+    },
+    {
+      "id": "04002B1027BF2000",
+      "kind": "application",
+      "names": [
+        "Resident Evil 4 Gold Edition"
+      ]
+    },
+    {
+      "id": "04002D602483C000",
+      "kind": "application",
+      "names": [
+        "\"Run for Money\": Hunter VS Runner! Which Side Will You Win With!?"
+      ]
+    },
+    {
+      "id": "04002DA026B14000",
+      "kind": "application",
+      "names": [
+        "Console Archives UFO -A day in the life-"
+      ]
+    },
+    {
+      "id": "04002E502935C000",
+      "kind": "application",
+      "names": [
+        "EVERSPACE 2 - Galactic Edition"
+      ]
+    },
+    {
+      "id": "04002F5028CA4000",
+      "kind": "application",
+      "names": [
+        "Dead Age 2"
+      ]
+    },
+    {
+      "id": "04002FC02493E000",
+      "kind": "application",
+      "names": [
+        "Outbound"
+      ]
+    },
+    {
+      "id": "0400303021AAC000",
+      "kind": "application",
+      "names": [
+        "DELTARUNE"
+      ]
+    },
+    {
+      "id": "0400304025212000",
+      "kind": "application",
+      "names": [
+        "WWE 2K26 Standard Edition"
+      ]
+    },
+    {
+      "id": "0400309024ECC000",
+      "kind": "application",
+      "names": [
+        "Dream Shogi 4K"
+      ]
+    },
+    {
+      "id": "040030D022A5A000",
+      "kind": "application",
+      "names": [
+        "KINGDOM HEARTS HD 2.8 Final Chapter Prologue"
+      ]
+    },
+    {
+      "id": "04003170238F0000",
+      "kind": "application",
+      "names": [
+        "Valheim"
+      ]
+    },
+    {
+      "id": "0400322024480000",
+      "kind": "application",
+      "names": [
+        "Virtua Fighter 5 R.E.V.O. World Stage"
+      ]
+    },
+    {
+      "id": "0400327026C56000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 PLUMP POP"
+      ]
+    },
+    {
+      "id": "0400328024BEA000",
+      "kind": "application",
+      "names": [
+        "STARSEEKER: Astroneer Expeditions"
+      ]
+    },
+    {
+      "id": "040032B023CA4000",
+      "kind": "application",
+      "names": [
+        "Orbitals"
+      ]
+    },
+    {
+      "id": "040033C029D9E000",
+      "kind": "application",
+      "names": [
+        "The Convenience Store"
+      ]
+    },
+    {
+      "id": "040033E0271EE000",
+      "kind": "application",
+      "names": [
+        "Hello Kitty Party Land"
+      ]
+    },
+    {
+      "id": "0400340027A84000",
+      "kind": "application",
+      "names": [
+        "Moros Protocol"
+      ]
+    },
+    {
+      "id": "0400341027E14000",
+      "kind": "application",
+      "names": [
+        "Stellar Blade™ Complete Edition"
+      ]
+    },
+    {
+      "id": "0400360024B26000",
+      "kind": "application",
+      "names": [
+        "Console Archives Cool Boarders"
+      ]
+    },
+    {
+      "id": "04003610271C2000",
+      "kind": "application",
+      "names": [
+        "Solarpunk"
+      ]
+    },
+    {
+      "id": "040036B0237FA000",
+      "kind": "application",
+      "names": [
+        "Majogami"
+      ]
+    },
+    {
+      "id": "040036C0287C2000",
+      "kind": "application",
+      "names": [
+        "BioEden"
+      ]
+    },
+    {
+      "id": "040036E024882000",
+      "kind": "application",
+      "names": [
+        "Yakuza Kiwami 3 & Dark Ties"
+      ]
+    },
+    {
+      "id": "040036E0268F8000",
+      "kind": "application",
+      "names": [
+        "D-topia"
+      ]
+    },
+    {
+      "id": "040037C025346000",
+      "kind": "application",
+      "names": [
+        "PGA TOUR 2K25"
+      ]
+    },
+    {
+      "id": "0400380020056000",
+      "kind": "application",
+      "names": [
+        "Splatoon Raiders"
+      ]
+    },
+    {
+      "id": "040038D02786C000",
+      "kind": "application",
+      "names": [
+        "Disgaea Mayhem"
+      ]
+    },
+    {
+      "id": "04003940236DC000",
+      "kind": "application",
+      "names": [
+        "PAC-MAN WORLD 2 Re-PAC"
+      ]
+    },
+    {
+      "id": "040039D027322000",
+      "kind": "application",
+      "names": [
+        "Console Archives BOKOSUKA WARS"
+      ]
+    },
+    {
+      "id": "04003A4026868000",
+      "kind": "application",
+      "names": [
+        "City Hunter"
+      ]
+    },
+    {
+      "id": "04003AD024B32000",
+      "kind": "application",
+      "names": [
+        "Console Archives Master of Monsters: Disciples of Gaia"
+      ]
+    },
+    {
+      "id": "04003AD02923E000",
+      "kind": "application",
+      "names": [
+        "Hyrule Warriors: Age of Calamity - Definitive Edition"
+      ]
+    },
+    {
+      "id": "04003D7026C78000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 COMBAT SCHOOL"
+      ]
+    },
+    {
+      "id": "04003DC020784000",
+      "kind": "application",
+      "names": [
+        "シャインポスト Be Your アイドル！"
+      ]
+    },
+    {
+      "id": "04003EB02655E000",
+      "kind": "application",
+      "names": [
+        "The Lord of the Rings: War in the North™ - Legacy Edition"
+      ]
+    },
+    {
+      "id": "04003F40232DE000",
+      "kind": "application",
+      "names": [
+        "Hyrule Warriors: Age of Imprisonment"
+      ]
+    },
+    {
+      "id": "04003FB022F4E000",
+      "kind": "application",
+      "names": [
+        "RAIDOU Remastered: The Mystery of the Soulless Army"
+      ]
+    },
+    {
+      "id": "0400408021236000",
+      "kind": "application",
+      "names": [
+        "Daemon X Machina: Titanic Scion"
+      ]
+    },
+    {
+      "id": "040040C028AE2000",
+      "kind": "application",
+      "names": [
+        "Duskfade"
+      ]
+    },
+    {
+      "id": "0400410024C4E000",
+      "kind": "application",
+      "names": [
+        "High On Life 2"
+      ]
+    },
+    {
+      "id": "0400412024EB4000",
+      "kind": "application",
+      "names": [
+        "Nicktoons & The Dice of Destiny"
+      ]
+    },
+    {
+      "id": "040041601D83A000",
+      "kind": "application",
+      "names": [
+        "Drag x Drive™"
+      ]
+    },
+    {
+      "id": "040041E0212AE000",
+      "kind": "application",
+      "names": [
+        "Fast Fusion"
+      ]
+    },
+    {
+      "id": "0400422027B8E000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 RACK'EM UP"
+      ]
+    },
+    {
+      "id": "040042E02684C000",
+      "kind": "application",
+      "names": [
+        "Dosa Divas"
+      ]
+    },
+    {
+      "id": "0400435027DEC000",
+      "kind": "application",
+      "names": [
+        "One Military Camp"
+      ]
+    },
+    {
+      "id": "040043D0240DC000",
+      "kind": "application",
+      "names": [
+        "Marvel's Guardians of the Galaxy: Encore Edition"
+      ]
+    },
+    {
+      "id": "04004400293B0000",
+      "kind": "application",
+      "names": [
+        "Sp(L/R)ite"
+      ]
+    },
+    {
+      "id": "04004400297EE000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 BALLOON BOMBER"
+      ]
+    },
+    {
+      "id": "04004500271B8000",
+      "kind": "application",
+      "names": [
+        "Moonlighter 2: The Endless Vault"
+      ]
+    },
+    {
+      "id": "040045B025E5A000",
+      "kind": "application",
+      "names": [
+        "Layers of Fear: The Final Masterpiece Edition"
+      ]
+    },
+    {
+      "id": "040045D02798E000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 Lady Bug"
+      ]
+    },
+    {
+      "id": "040045F02661E000",
+      "kind": "application",
+      "names": [
+        "Mixtape"
+      ]
+    },
+    {
+      "id": "0400460023F04000",
+      "kind": "application",
+      "names": [
+        "ANOMALITH"
+      ]
+    },
+    {
+      "id": "040046201D3E8000",
+      "kind": "application",
+      "names": [
+        "Pokémon Waves"
+      ]
+    },
+    {
+      "id": "040046A0248C0000",
+      "kind": "application",
+      "names": [
+        "BOKURA: planet"
+      ]
+    },
+    {
+      "id": "040046B028FB6000",
+      "kind": "application",
+      "names": [
+        "The Walking Dead: Streets of Survival"
+      ]
+    },
+    {
+      "id": "04004710276DA000",
+      "kind": "application",
+      "names": [
+        "and Roger"
+      ]
+    },
+    {
+      "id": "0400472025966000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 TOP SPEED"
+      ]
+    },
+    {
+      "id": "0400473025B00000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 SPACE INVADERS"
+      ]
+    },
+    {
+      "id": "040047D020DB2000",
+      "kind": "application",
+      "names": [
+        "Puyo Puyo Tetris 2S"
+      ]
+    },
+    {
+      "id": "04004800254A6000",
+      "kind": "application",
+      "names": [
+        "PUNYAN for Nintendo Switch 2"
+      ]
+    },
+    {
+      "id": "0400483024390000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 STEEL WORKER"
+      ]
+    },
+    {
+      "id": "0400486024DEC000",
+      "kind": "application",
+      "names": [
+        "The Legend of Zelda™: Ocarina of Time"
+      ]
+    },
+    {
+      "id": "04004890268C0000",
+      "kind": "application",
+      "names": [
+        "THE NEW DENPA MEN"
+      ]
+    },
+    {
+      "id": "040048B025160000",
+      "kind": "application",
+      "names": [
+        "Possessor(s)"
+      ]
+    },
+    {
+      "id": "040048B027F7E000",
+      "kind": "application",
+      "names": [
+        "PAW Patrol™: Dino World"
+      ]
+    },
+    {
+      "id": "040048C027456000",
+      "kind": "application",
+      "names": [
+        "Dread Delusion"
+      ]
+    },
+    {
+      "id": "04004A00263D6000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 LABYRINTH RUNNER"
+      ]
+    },
+    {
+      "id": "04004A1024BD6000",
+      "kind": "application",
+      "names": [
+        "MIO: Memories in Orbit"
+      ]
+    },
+    {
+      "id": "04004A40277F8000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 TAG TEAM WRESTLING"
+      ]
+    },
+    {
+      "id": "04004BF027BB2000",
+      "kind": "application",
+      "names": [
+        "Rugby League 26"
+      ]
+    },
+    {
+      "id": "04004CD022304000",
+      "kind": "application",
+      "names": [
+        "Little Nightmares III"
+      ]
+    },
+    {
+      "id": "04004D302590A000",
+      "kind": "application",
+      "names": [
+        "CRISIS CORE -FINAL FANTASY VII- REUNION"
+      ]
+    },
+    {
+      "id": "04004E8025EC4000",
+      "kind": "application",
+      "names": [
+        "RuneScape: Dragonwilds"
+      ]
+    },
+    {
+      "id": "04004EA0268B8000",
+      "kind": "application",
+      "names": [
+        "Destroy All Humans!"
+      ]
+    },
+    {
+      "id": "04004F70262B2000",
+      "kind": "application",
+      "names": [
+        "Draw King"
+      ]
+    },
+    {
+      "id": "040050B02954E000",
+      "kind": "application",
+      "names": [
+        "Scritchy Scratchy"
+      ]
+    },
+    {
+      "id": "04005130275CA000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 Mr.Do!"
+      ]
+    },
+    {
+      "id": "040051B0269D8000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 MEGA ZONE"
+      ]
+    },
+    {
+      "id": "0400528024B30000",
+      "kind": "application",
+      "names": [
+        "Console Archives NINJA GAIDEN II: THE DARK SWORD OF CHAOS"
+      ]
+    },
+    {
+      "id": "04005290268BE000",
+      "kind": "application",
+      "names": [
+        "SUSHI BAR MOEBIUS for Nintendo Switch™ 2"
+      ]
+    },
+    {
+      "id": "040052E01D3DA000",
+      "kind": "application",
+      "names": [
+        "Nintendo GameCube™ – Nintendo Classics"
+      ]
+    },
+    {
+      "id": "040052F026A52000",
+      "kind": "application",
+      "names": [
+        "R-Type Dimensions III"
+      ]
+    },
+    {
+      "id": "0400532026F18000",
+      "kind": "application",
+      "names": [
+        "FINAL FANTASY RESONANCE"
+      ]
+    },
+    {
+      "id": "0400543027FFC000",
+      "kind": "application",
+      "names": [
+        "Graveyard Keeper 2"
+      ]
+    },
+    {
+      "id": "040055202608A000",
+      "kind": "application",
+      "names": [
+        "Back to the Dawn"
+      ]
+    },
+    {
+      "id": "04005550254B8000",
+      "kind": "application",
+      "names": [
+        "FATAL FRAME II: Crimson Butterfly REMAKE"
+      ]
+    },
+    {
+      "id": "0400557024B3E000",
+      "kind": "application",
+      "names": [
+        "Under Par Golf Architect"
+      ]
+    },
+    {
+      "id": "040057B028776000",
+      "kind": "application",
+      "names": [
+        "EXSTETRA"
+      ]
+    },
+    {
+      "id": "040057C02159A000",
+      "kind": "application",
+      "names": [
+        "Nintendo Switch 2 Welcome Tour"
+      ]
+    },
+    {
+      "id": "04005860239F4000",
+      "kind": "application",
+      "names": [
+        "Plants vs. Zombies™: Replanted"
+      ]
+    },
+    {
+      "id": "04005870238DA000",
+      "kind": "application",
+      "names": [
+        "The Duskbloods"
+      ]
+    },
+    {
+      "id": "04005A40277E8000",
+      "kind": "application",
+      "names": [
+        "The Immortal John Triptych"
+      ]
+    },
+    {
+      "id": "04005A702546E000",
+      "kind": "application",
+      "names": [
+        "Metaphor: ReFantazio"
+      ]
+    },
+    {
+      "id": "04005C902322C000",
+      "kind": "application",
+      "names": [
+        "No Sleep For Kaname Date - From AI: THE SOMNIUM FILES"
+      ]
+    },
+    {
+      "id": "04005CB027440000",
+      "kind": "application",
+      "names": [
+        "Royal Revolt Survivors"
+      ]
+    },
+    {
+      "id": "04005CC022C9E000",
+      "kind": "application",
+      "names": [
+        "DRAGON QUEST VII Reimagined"
+      ]
+    },
+    {
+      "id": "04005E2024678000",
+      "kind": "application",
+      "names": [
+        "Console Archives Dezaemon"
+      ]
+    },
+    {
+      "id": "04006020233D4000",
+      "kind": "application",
+      "names": [
+        "MARVEL Cosmic Invasion"
+      ]
+    },
+    {
+      "id": "040060B0224CC000",
+      "kind": "application",
+      "names": [
+        "Middle-earth™: Shadow of Mordor™ Game of the Year Edition"
+      ]
+    },
+    {
+      "id": "040060B024D6A000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 TX-1"
+      ]
+    },
+    {
+      "id": "040060C0265DE000",
+      "kind": "application",
+      "names": [
+        "AKIBA LOST"
+      ]
+    },
+    {
+      "id": "0400617024E42000",
+      "kind": "application",
+      "names": [
+        "DYNASTY WARRIORS: ORIGINS"
+      ]
+    },
+    {
+      "id": "040062C02722A000",
+      "kind": "application",
+      "names": [
+        "Super Meat Boy 3D"
+      ]
+    },
+    {
+      "id": "0400630027D22000",
+      "kind": "application",
+      "names": [
+        "Console Archives Rhapsody II: Ballad of the Little Princess"
+      ]
+    },
+    {
+      "id": "0400631023D10000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 ACE DRIVER"
+      ]
+    },
+    {
+      "id": "0400643029154000",
+      "kind": "application",
+      "names": [
+        "Dicevaders"
+      ]
+    },
+    {
+      "id": "040064902843C000",
+      "kind": "application",
+      "names": [
+        "Space Warlord Baby Trading Simulator"
+      ]
+    },
+    {
+      "id": "0400657028EE0000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 XEVIOUS 3D/G"
+      ]
+    },
+    {
+      "id": "040065A023ABA000",
+      "kind": "application",
+      "names": [
+        "ChromaGun 2: Dye Hard"
+      ]
+    },
+    {
+      "id": "0400660027DA2000",
+      "kind": "application",
+      "names": [
+        "THE ASCENT ULTIMATE EDITION"
+      ]
+    },
+    {
+      "id": "0400668024E94000",
+      "kind": "application",
+      "names": [
+        "Squirrel with a Gun"
+      ]
+    },
+    {
+      "id": "040067A025F2C000",
+      "kind": "application",
+      "names": [
+        "Granblue Fantasy Versus: Rising Legendary Edition"
+      ]
+    },
+    {
+      "id": "040067F027F54000",
+      "kind": "application",
+      "names": [
+        "Gecko Gods"
+      ]
+    },
+    {
+      "id": "0400686028654000",
+      "kind": "application",
+      "names": [
+        "Old Coin Pusher Gaiden"
+      ]
+    },
+    {
+      "id": "0400691028286000",
+      "kind": "application",
+      "names": [
+        "Two Point Hospital: Full Health Collection"
+      ]
+    },
+    {
+      "id": "04006940243CA000",
+      "kind": "application",
+      "names": [
+        "Rise of the Tomb Raider: 20 Year Celebration"
+      ]
+    },
+    {
+      "id": "040069E024F5A000",
+      "kind": "application",
+      "names": [
+        "Deadzone: Rogue"
+      ]
+    },
+    {
+      "id": "04006A4025F9A000",
+      "kind": "application",
+      "names": [
+        "DRAGON QUEST MONSTERS: The Withered World"
+      ]
+    },
+    {
+      "id": "04006B0029F68000",
+      "kind": "application",
+      "names": [
+        "Sniper Dan"
+      ]
+    },
+    {
+      "id": "04006B10291EE000",
+      "kind": "application",
+      "names": [
+        "Ground Zero Hero"
+      ]
+    },
+    {
+      "id": "04006C5025F8A000",
+      "kind": "application",
+      "names": [
+        "Digimon Story Time Stranger"
+      ]
+    },
+    {
+      "id": "04006CC0223D2000",
+      "kind": "application",
+      "names": [
+        "HITMAN World of Assassination – Signature Edition"
+      ]
+    },
+    {
+      "id": "04006D1023DB6000",
+      "kind": "application",
+      "names": [
+        "Rotwood"
+      ]
+    },
+    {
+      "id": "04006D2028CDC000",
+      "kind": "application",
+      "names": [
+        "Funguys Swarm"
+      ]
+    },
+    {
+      "id": "04006F70246E2000",
+      "kind": "application",
+      "names": [
+        "Console Archives SONIC WINGS Special"
+      ]
+    },
+    {
+      "id": "040071401FF84000",
+      "kind": "application",
+      "names": [
+        "Chillin' by the Fire"
+      ]
+    },
+    {
+      "id": "040073D025D98000",
+      "kind": "application",
+      "names": [
+        "Scott Pilgrim EX"
+      ]
+    },
+    {
+      "id": "040074A01BF12000",
+      "kind": "application",
+      "names": [
+        "Donkey Kong Bananza"
+      ]
+    },
+    {
+      "id": "040074F0253B8000",
+      "kind": "application",
+      "names": [
+        "EA SPORTS™ Madden NFL 27"
+      ]
+    },
+    {
+      "id": "0400763028E20000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 ARKANOID REVENGE OF DOH"
+      ]
+    },
+    {
+      "id": "0400766027BCA000",
+      "kind": "application",
+      "names": [
+        "Console Archives T.R.A.G.: Tactical Rescue Assault Group - Mission of Mercy"
+      ]
+    },
+    {
+      "id": "040076E025B46000",
+      "kind": "application",
+      "names": [
+        "Star Trek: Voyager - Across the Unknown"
+      ]
+    },
+    {
+      "id": "040076F026128000",
+      "kind": "application",
+      "names": [
+        "Tales of ARISE - Beyond the Dawn Edition"
+      ]
+    },
+    {
+      "id": "040077201BE50000",
+      "kind": "application",
+      "names": [
+        "Kirby™ Air Riders"
+      ]
+    },
+    {
+      "id": "040078001CCF6000",
+      "kind": "application",
+      "names": [
+        "Street Fighter 6"
+      ]
+    },
+    {
+      "id": "0400786026244000",
+      "kind": "application",
+      "names": [
+        "Warhammer Survivors"
+      ]
+    },
+    {
+      "id": "040078A028E6C000",
+      "kind": "application",
+      "names": [
+        "Maestro"
+      ]
+    },
+    {
+      "id": "040078C026E4C000",
+      "kind": "application",
+      "names": [
+        "Disney Epic Mickey: Rebrushed"
+      ]
+    },
+    {
+      "id": "040078D025266000",
+      "kind": "application",
+      "names": [
+        "Exit Lab ~15 Rooms~"
+      ]
+    },
+    {
+      "id": "0400792025D04000",
+      "kind": "application",
+      "names": [
+        "FZ: Formation Z"
+      ]
+    },
+    {
+      "id": "04007A7024024000",
+      "kind": "application",
+      "names": [
+        "Warhammer 40,000: Rogue Trader"
+      ]
+    },
+    {
+      "id": "04007C6028AA8000",
+      "kind": "application",
+      "names": [
+        "Nintendo Switch Sports Resort",
+        "Yoshi and the Mysterious Book Demo"
+      ]
+    },
+    {
+      "id": "04007CF02469A000",
+      "kind": "application",
+      "names": [
+        "Console Archives Ishin no Arashi"
+      ]
+    },
+    {
+      "id": "04007D1024268000",
+      "kind": "application",
+      "names": [
+        "Yakuza Kiwami 2"
+      ]
+    },
+    {
+      "id": "04007D3026DE0000",
+      "kind": "application",
+      "names": [
+        "Pit Panic"
+      ]
+    },
+    {
+      "id": "04007E00249C2000",
+      "kind": "application",
+      "names": [
+        "Skate Story"
+      ]
+    },
+    {
+      "id": "04007E0027682000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 SPACE CYCLONE"
+      ]
+    },
+    {
+      "id": "04007EF01F8AE000",
+      "kind": "application",
+      "names": [
+        "Fire Emblem™: Fortune’s Weave"
+      ]
+    },
+    {
+      "id": "04007FD027432000",
+      "kind": "application",
+      "names": [
+        "Ratatan"
+      ]
+    },
+    {
+      "id": "04007FD027916000",
+      "kind": "application",
+      "names": [
+        "Police Simulator: Patrol Officers"
+      ]
+    },
+    {
+      "id": "040080D0277C6000",
+      "kind": "application",
+      "names": [
+        "Haste"
+      ]
+    },
+    {
+      "id": "0400813022B32000",
+      "kind": "application",
+      "names": [
+        "Fortnite"
+      ]
+    },
+    {
+      "id": "04008150213A2000",
+      "kind": "application",
+      "names": [
+        "Assassin's Creed Shadows"
+      ]
+    },
+    {
+      "id": "040081702541E000",
+      "kind": "application",
+      "names": [
+        "DYNASTY WARRIORS 3: Complete Edition Remastered"
+      ]
+    },
+    {
+      "id": "0400817025C2C000",
+      "kind": "application",
+      "names": [
+        "The Midnight Walk"
+      ]
+    },
+    {
+      "id": "040081A0292C2000",
+      "kind": "application",
+      "names": [
+        "Quest of Dungeons"
+      ]
+    },
+    {
+      "id": "04008210270D4000",
+      "kind": "application",
+      "names": [
+        "TCG Card Shop Simulator"
+      ]
+    },
+    {
+      "id": "040082902313C000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 RIDGE RACER"
+      ]
+    },
+    {
+      "id": "040082B02550C000",
+      "kind": "application",
+      "names": [
+        "Yooka-Replaylee DEMO"
+      ]
+    },
+    {
+      "id": "0400831029682000",
+      "kind": "application",
+      "names": [
+        "Jenny LeClue - Detectivu"
+      ]
+    },
+    {
+      "id": "04008430258C6000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 GALACTIC WARRIORS"
+      ]
+    },
+    {
+      "id": "040084E028032000",
+      "kind": "application",
+      "names": [
+        "Console Archives KARATE CHAMP"
+      ]
+    },
+    {
+      "id": "04008510259C0000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 ARKANOID"
+      ]
+    },
+    {
+      "id": "0400878028EB4000",
+      "kind": "application",
+      "names": [
+        "Queen's Domain"
+      ]
+    },
+    {
+      "id": "0400886026B2A000",
+      "kind": "application",
+      "names": [
+        "to a T"
+      ]
+    },
+    {
+      "id": "0400890023806000",
+      "kind": "application",
+      "names": [
+        "OCTOPATH TRAVELER 0"
+      ]
+    },
+    {
+      "id": "04008980227DC000",
+      "kind": "application",
+      "names": [
+        "DRAGON QUEST XI S: Echoes of an Elusive Age - Definitive Edition"
+      ]
+    },
+    {
+      "id": "04008A9025E38000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 BOMB JACK TWIN"
+      ]
+    },
+    {
+      "id": "04008AB026174000",
+      "kind": "application",
+      "names": [
+        "Console Archives THE CONVENI"
+      ]
+    },
+    {
+      "id": "04008AC027588000",
+      "kind": "application",
+      "names": [
+        "Console Archives Toujinmakyouden Hercules no eikou"
+      ]
+    },
+    {
+      "id": "04008BE0262BC000",
+      "kind": "application",
+      "names": [
+        "FINAL FANTASY VII REBIRTH"
+      ]
+    },
+    {
+      "id": "04008C6024BB4000",
+      "kind": "application",
+      "names": [
+        "The Elder Scrolls V: Skyrim Anniversary Edition"
+      ]
+    },
+    {
+      "id": "04008D30269A4000",
+      "kind": "application",
+      "names": [
+        "SHINOBI: Art of Vengeance"
+      ]
+    },
+    {
+      "id": "04008E302412C000",
+      "kind": "application",
+      "names": [
+        "Atelier Ryza 3: Alchemist of the End & the Secret Key DX"
+      ]
+    },
+    {
+      "id": "04008FD02612C000",
+      "kind": "application",
+      "names": [
+        "Console Archives THE CONVENI 2"
+      ]
+    },
+    {
+      "id": "04008FD029A16000",
+      "kind": "application",
+      "names": [
+        "Truck-kun is Supporting Me from Another World?!"
+      ]
+    },
+    {
+      "id": "0400903029096000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 DACHOLER"
+      ]
+    },
+    {
+      "id": "040090C026ED0000",
+      "kind": "application",
+      "names": [
+        "NBA 2K27"
+      ]
+    },
+    {
+      "id": "0400912023308000",
+      "kind": "application",
+      "names": [
+        "Goat Simulator 3"
+      ]
+    },
+    {
+      "id": "040091C0232EE000",
+      "kind": "application",
+      "names": [
+        "Persona 3 Reload"
+      ]
+    },
+    {
+      "id": "040091F027876000",
+      "kind": "application",
+      "names": [
+        "STAR OCEAN THE SECOND STORY R"
+      ]
+    },
+    {
+      "id": "0400921025B32000",
+      "kind": "application",
+      "names": [
+        "Sonic Frontiers - Definitive Edition"
+      ]
+    },
+    {
+      "id": "040092B029C14000",
+      "kind": "application",
+      "names": [
+        "What have you done, father?"
+      ]
+    },
+    {
+      "id": "040092E026C70000",
+      "kind": "application",
+      "names": [
+        "Bluey's Quest For The Gold Pen"
+      ]
+    },
+    {
+      "id": "04009360204A8000",
+      "kind": "application",
+      "names": [
+        "Wo Long: Fallen Dynasty Complete Edition"
+      ]
+    },
+    {
+      "id": "0400937027696000",
+      "kind": "application",
+      "names": [
+        "Grim Trials"
+      ]
+    },
+    {
+      "id": "040093D0233B0000",
+      "kind": "application",
+      "names": [
+        "FINAL FANTASY VII REMAKE INTERGRADE"
+      ]
+    },
+    {
+      "id": "0400945028B8C000",
+      "kind": "application",
+      "names": [
+        "Montabi"
+      ]
+    },
+    {
+      "id": "04009480266D0000",
+      "kind": "application",
+      "names": [
+        "Resident Evil 2 Deluxe Edition"
+      ]
+    },
+    {
+      "id": "040094B02455C000",
+      "kind": "application",
+      "names": [
+        "MOUSE: P.I. For Hire"
+      ]
+    },
+    {
+      "id": "04009570209F8000",
+      "kind": "application",
+      "names": [
+        "Hogwarts Legacy"
+      ]
+    },
+    {
+      "id": "0400959022CA2000",
+      "kind": "application",
+      "names": []
+    },
+    {
+      "id": "040096D024506000",
+      "kind": "application",
+      "names": [
+        "TOKYO SCRAMBLE"
+      ]
+    },
+    {
+      "id": "040096F0285C6000",
+      "kind": "application",
+      "names": [
+        "Skatesterre"
+      ]
+    },
+    {
+      "id": "040097D02412A000",
+      "kind": "application",
+      "names": [
+        "Atelier Ryza 2: Lost Legends & the Secret Fairy DX"
+      ]
+    },
+    {
+      "id": "0400984020BE8000",
+      "kind": "application",
+      "names": [
+        "eFootball™ Kick-Off!"
+      ]
+    },
+    {
+      "id": "0400994022308000",
+      "kind": "application",
+      "names": [
+        "Little Nightmares Enhanced Edition - Complete Edition"
+      ]
+    },
+    {
+      "id": "040099F027C2C000",
+      "kind": "application",
+      "names": [
+        "Teeto"
+      ]
+    },
+    {
+      "id": "04009A60272CA000",
+      "kind": "application",
+      "names": [
+        "Shape of Dreams"
+      ]
+    },
+    {
+      "id": "04009A70262D0000",
+      "kind": "application",
+      "names": [
+        "Yakuza Kiwami 3 & Dark Ties (Demo Version)"
+      ]
+    },
+    {
+      "id": "04009B802881A000",
+      "kind": "application",
+      "names": [
+        "Mewgenics"
+      ]
+    },
+    {
+      "id": "04009B9023ABC000",
+      "kind": "application",
+      "names": [
+        "Yooka-Replaylee"
+      ]
+    },
+    {
+      "id": "04009DE020850000",
+      "kind": "application",
+      "names": [
+        "NOBUNAGA'S AMBITION: Awakening Complete Edition"
+      ]
+    },
+    {
+      "id": "04009E10268BA000",
+      "kind": "application",
+      "names": [
+        "Destroy All Humans! 2 - Reprobed"
+      ]
+    },
+    {
+      "id": "04009EA02749E000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 CYBER COMMANDO"
+      ]
+    },
+    {
+      "id": "0400A02022D2A000",
+      "kind": "application",
+      "names": [
+        "Two Point Museum"
+      ]
+    },
+    {
+      "id": "0400A0C027CAA000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 ARMADILLO RACING"
+      ]
+    },
+    {
+      "id": "0400A0D0246C6000",
+      "kind": "application",
+      "names": [
+        "Console Archives CRAZY CLIMBER"
+      ]
+    },
+    {
+      "id": "0400A15024D62000",
+      "kind": "application",
+      "names": [
+        "Turok: Origins"
+      ]
+    },
+    {
+      "id": "0400A1B0289D4000",
+      "kind": "application",
+      "names": [
+        "Touhou Koumakyou: New Classic - the Embodiment of Scarlet Devil"
+      ]
+    },
+    {
+      "id": "0400A1C028E96000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 NINJA EMAKI"
+      ]
+    },
+    {
+      "id": "0400A2B02653E000",
+      "kind": "application",
+      "names": [
+        "Starship Troopers: Ultimate Bug War!"
+      ]
+    },
+    {
+      "id": "0400A2B026600000",
+      "kind": "application",
+      "names": [
+        "Devil May Cry 5 Devil Hunter Edition"
+      ]
+    },
+    {
+      "id": "0400A3A01EE4C000",
+      "kind": "application",
+      "names": [
+        "Pokémon Pokopia"
+      ]
+    },
+    {
+      "id": "0400A3A0269E6000",
+      "kind": "application",
+      "names": [
+        "Citadelum"
+      ]
+    },
+    {
+      "id": "0400A4802437E000",
+      "kind": "application",
+      "names": [
+        "Drag x Drive™: Global Jam"
+      ]
+    },
+    {
+      "id": "0400A54026088000",
+      "kind": "application",
+      "names": [
+        "Kinki Spiritual Affairs Bureau"
+      ]
+    },
+    {
+      "id": "0400A58024718000",
+      "kind": "application",
+      "names": [
+        "Resident Evil Requiem"
+      ]
+    },
+    {
+      "id": "0400A5A025B6A000",
+      "kind": "application",
+      "names": [
+        "OCTOPATH TRAVELER II"
+      ]
+    },
+    {
+      "id": "0400A62026C7E000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 FINAL LAP"
+      ]
+    },
+    {
+      "id": "0400A69024378000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 SCRAMBLED EGG"
+      ]
+    },
+    {
+      "id": "0400A6B025CAE000",
+      "kind": "application",
+      "names": [
+        "BLUE REFLECTION Quartet"
+      ]
+    },
+    {
+      "id": "0400A6C026276000",
+      "kind": "application",
+      "names": [
+        "Teenage Mutant Ninja Turtles Arcade: Wrath of The Mutants - Ninja Edition"
+      ]
+    },
+    {
+      "id": "0400A71024D16000",
+      "kind": "application",
+      "names": [
+        "The Elder Scrolls IV: Oblivion Remastered"
+      ]
+    },
+    {
+      "id": "0400A78028A18000",
+      "kind": "application",
+      "names": [
+        "NAMCO LEGENDARY Mountains"
+      ]
+    },
+    {
+      "id": "0400A79026B36000",
+      "kind": "application",
+      "names": [
+        "Kena: Bridge of Spirits"
+      ]
+    },
+    {
+      "id": "0400A8102411A000",
+      "kind": "application",
+      "names": [
+        "Valkyrie Saga"
+      ]
+    },
+    {
+      "id": "0400A86024AF6000",
+      "kind": "application",
+      "names": [
+        "MotoGP™26"
+      ]
+    },
+    {
+      "id": "0400A940233E0000",
+      "kind": "application",
+      "names": [
+        "Daemon X Machina: Titanic Scion"
+      ]
+    },
+    {
+      "id": "0400A95026AB2000",
+      "kind": "application",
+      "names": [
+        "Alien: Rogue Incursion Evolved Edition"
+      ]
+    },
+    {
+      "id": "0400AA60270A4000",
+      "kind": "application",
+      "names": [
+        "Dragon Quest Heroes: Torneko's Mystery Dungeon -Classic HD-"
+      ]
+    },
+    {
+      "id": "0400AB8026BAA000",
+      "kind": "application",
+      "names": [
+        "Chit Chat Party!"
+      ]
+    },
+    {
+      "id": "0400AC8025344000",
+      "kind": "application",
+      "names": [
+        "Total Chaos"
+      ]
+    },
+    {
+      "id": "0400ACB025A42000",
+      "kind": "application",
+      "names": [
+        "Ira"
+      ]
+    },
+    {
+      "id": "0400ACD027BDC000",
+      "kind": "application",
+      "names": [
+        "The Mermaid Mask"
+      ]
+    },
+    {
+      "id": "0400AE40256CE000",
+      "kind": "application",
+      "names": [
+        "RippleIsland Kyle and Cal’s Restaurant"
+      ]
+    },
+    {
+      "id": "0400AEE0246B0000",
+      "kind": "application",
+      "names": [
+        "POOL ROOM BILLIARD"
+      ]
+    },
+    {
+      "id": "0400B08022A58000",
+      "kind": "application",
+      "names": [
+        "KINGDOM HEARTS -HD 1.5+2.5 ReMIX-"
+      ]
+    },
+    {
+      "id": "0400B12025A14000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 MOON SHUTTLE"
+      ]
+    },
+    {
+      "id": "0400B1E02610C000",
+      "kind": "application",
+      "names": [
+        "People of Note"
+      ]
+    },
+    {
+      "id": "0400B20025A70000",
+      "kind": "application",
+      "names": [
+        "Tomb Raider I-III Remastered"
+      ]
+    },
+    {
+      "id": "0400B21022266000",
+      "kind": "application",
+      "names": [
+        "WWE 2K25 Standard Edition"
+      ]
+    },
+    {
+      "id": "0400B3402468C000",
+      "kind": "application",
+      "names": [
+        "Console Archives SEICROSS"
+      ]
+    },
+    {
+      "id": "0400B3C02768C000",
+      "kind": "application",
+      "names": [
+        "KOKUTOTO"
+      ]
+    },
+    {
+      "id": "0400B3E026C64000",
+      "kind": "application",
+      "names": [
+        "SnowRunner"
+      ]
+    },
+    {
+      "id": "0400B3F0259BE000",
+      "kind": "application",
+      "names": [
+        "FATAL FURY: City of the Wolves - STANDARD Edition"
+      ]
+    },
+    {
+      "id": "0400B4B021792000",
+      "kind": "application",
+      "names": [
+        "REANIMAL"
+      ]
+    },
+    {
+      "id": "0400B5B029444000",
+      "kind": "application",
+      "names": [
+        "Meccha Chameleon"
+      ]
+    },
+    {
+      "id": "0400B5D024694000",
+      "kind": "application",
+      "names": [
+        "Console Archives NINJA GAIDEN III: THE ANCIENT SHIP OF DOOM"
+      ]
+    },
+    {
+      "id": "0400B5E02408A000",
+      "kind": "application",
+      "names": [
+        "Farming Simulator: Signature Edition"
+      ]
+    },
+    {
+      "id": "0400B6302227E000",
+      "kind": "application",
+      "names": [
+        "The Adventures of Elliot: The Millennium Tales"
+      ]
+    },
+    {
+      "id": "0400B6E025CE8000",
+      "kind": "application",
+      "names": [
+        "Big Walk"
+      ]
+    },
+    {
+      "id": "0400B78024F7E000",
+      "kind": "application",
+      "names": [
+        "Resident Evil Village Gold Edition"
+      ]
+    },
+    {
+      "id": "0400B7A02454A000",
+      "kind": "application",
+      "names": [
+        "Fallout 4: Anniversary Edition"
+      ]
+    },
+    {
+      "id": "0400B960276E2000",
+      "kind": "application",
+      "names": [
+        "Yu-Gi-Oh! TAG FORCE GX"
+      ]
+    },
+    {
+      "id": "0400B9702562E000",
+      "kind": "application",
+      "names": [
+        "CARD&CASINO"
+      ]
+    },
+    {
+      "id": "0400B99028910000",
+      "kind": "application",
+      "names": [
+        "TOEM 2"
+      ]
+    },
+    {
+      "id": "0400BA202340A000",
+      "kind": "application",
+      "names": [
+        "Daemon X Machina: Titanic Scion"
+      ]
+    },
+    {
+      "id": "0400BB80271AE000",
+      "kind": "application",
+      "names": [
+        "Dragon's Dogma 2: Dark Arisen"
+      ]
+    },
+    {
+      "id": "0400BBB020FF0000",
+      "kind": "application",
+      "names": [
+        "Yakuza 0 Director’s Cut"
+      ]
+    },
+    {
+      "id": "0400BBE027A0A000",
+      "kind": "application",
+      "names": [
+        "One Move Away"
+      ]
+    },
+    {
+      "id": "0400BD002562A000",
+      "kind": "application",
+      "names": [
+        "RIICHI MAHJONG"
+      ]
+    },
+    {
+      "id": "0400BDE024DF4000",
+      "kind": "application",
+      "names": [
+        "ShapeHero Factory"
+      ]
+    },
+    {
+      "id": "0400BE102811E000",
+      "kind": "application",
+      "names": [
+        "Sea of Stars"
+      ]
+    },
+    {
+      "id": "0400BE601F38A000",
+      "kind": "application",
+      "names": [
+        "EA SPORTS Madden NFL 26"
+      ]
+    },
+    {
+      "id": "0400BE70262DA000",
+      "kind": "application",
+      "names": [
+        "System Shock"
+      ]
+    },
+    {
+      "id": "0400BFD0236DE000",
+      "kind": "application",
+      "names": [
+        "Little Nightmares III - Free Trial & Friend's Pass"
+      ]
+    },
+    {
+      "id": "0400C09029454000",
+      "kind": "application",
+      "names": [
+        "Banchou Tactics: Lion Heart"
+      ]
+    },
+    {
+      "id": "0400C11023B5A000",
+      "kind": "application",
+      "names": [
+        "Indiana Jones and the Great Circle™"
+      ]
+    },
+    {
+      "id": "0400C130282AC000",
+      "kind": "application",
+      "names": [
+        "CRYMELIGHT"
+      ]
+    },
+    {
+      "id": "0400C18025BBA000",
+      "kind": "application",
+      "names": [
+        "Blue Prince"
+      ]
+    },
+    {
+      "id": "0400C22026E48000",
+      "kind": "application",
+      "names": [
+        "Escape the Backrooms"
+      ]
+    },
+    {
+      "id": "0400C23027834000",
+      "kind": "application",
+      "names": [
+        "EARTH DEFENSE FORCE5 for Nintendo Switch™ 2"
+      ]
+    },
+    {
+      "id": "0400C3F00006E000",
+      "kind": "application",
+      "names": [
+        "Mario Kart World"
+      ]
+    },
+    {
+      "id": "0400C3F0272EE000",
+      "kind": "application",
+      "names": [
+        "Starsand Island"
+      ]
+    },
+    {
+      "id": "0400C420250EC000",
+      "kind": "application",
+      "names": [
+        "The Touryst Deluxe"
+      ]
+    },
+    {
+      "id": "0400C44028CF4000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 PINBALL ACTION"
+      ]
+    },
+    {
+      "id": "0400C45026074000",
+      "kind": "application",
+      "names": [
+        "Tombi! 2: The Evil Swine Return Special Edition"
+      ]
+    },
+    {
+      "id": "0400C460219B2000",
+      "kind": "application",
+      "names": [
+        "EA SPORTS FC™ 26"
+      ]
+    },
+    {
+      "id": "0400C470236D6000",
+      "kind": "application",
+      "names": [
+        "FULL METAL SCHOOLGIRL"
+      ]
+    },
+    {
+      "id": "0400C59027562000",
+      "kind": "application",
+      "names": [
+        "Console Archives Firework Thrower Kantaro's 53 Stations of the Tokaido"
+      ]
+    },
+    {
+      "id": "0400C6202853E000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 MOUSER"
+      ]
+    },
+    {
+      "id": "0400C66027F60000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 HYPER CRASH"
+      ]
+    },
+    {
+      "id": "0400C76024710000",
+      "kind": "application",
+      "names": [
+        "PRAGMATA"
+      ]
+    },
+    {
+      "id": "0400C800247DE000",
+      "kind": "application",
+      "names": [
+        "SpongeBob SquarePants: Titans of the Tide"
+      ]
+    },
+    {
+      "id": "0400C94027292000",
+      "kind": "application",
+      "names": [
+        "Observer: System Redux"
+      ]
+    },
+    {
+      "id": "0400C9C0288CA000",
+      "kind": "application",
+      "names": [
+        "Sports Camp: A 35-Game Adventure"
+      ]
+    },
+    {
+      "id": "0400CA20271D6000",
+      "kind": "application",
+      "names": [
+        "Jurassic World Evolution 2: Complete Edition"
+      ]
+    },
+    {
+      "id": "0400CA40208C8000",
+      "kind": "application",
+      "names": [
+        "Split Fiction"
+      ]
+    },
+    {
+      "id": "0400CA40208C9001",
+      "kind": "application",
+      "names": [
+        "Split Fiction"
+      ]
+    },
+    {
+      "id": "0400CB3024EF8000",
+      "kind": "application",
+      "names": [
+        "Suika Game Planet"
+      ]
+    },
+    {
+      "id": "0400CB8025AF6000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 CAMELTRY"
+      ]
+    },
+    {
+      "id": "0400CBA0221EA000",
+      "kind": "application",
+      "names": [
+        "BRAVELY DEFAULT FLYING FAIRY HD Remaster"
+      ]
+    },
+    {
+      "id": "0400CCD028712000",
+      "kind": "application",
+      "names": [
+        "XENOTILT: HOSTILE PINBALL ACTION"
+      ]
+    },
+    {
+      "id": "0400CE0025D42000",
+      "kind": "application",
+      "names": [
+        "EA SPORTS FC™ 27"
+      ]
+    },
+    {
+      "id": "0400CE7022F4A000",
+      "kind": "application",
+      "names": [
+        "RAIDOU Remastered: The Mystery of the Soulless Army"
+      ]
+    },
+    {
+      "id": "0400CF702589C000",
+      "kind": "application",
+      "names": [
+        "Warframe"
+      ]
+    },
+    {
+      "id": "0400D030265D8000",
+      "kind": "application",
+      "names": [
+        "BOKURA"
+      ]
+    },
+    {
+      "id": "0400D09026580000",
+      "kind": "application",
+      "names": [
+        "AFL 26"
+      ]
+    },
+    {
+      "id": "0400D0902721E000",
+      "kind": "application",
+      "names": [
+        "Rudolph the Red-Nosed Reindeer - Holiday Play Edition"
+      ]
+    },
+    {
+      "id": "0400D14025AFA000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 SYVALION"
+      ]
+    },
+    {
+      "id": "0400D1C026514000",
+      "kind": "application",
+      "names": [
+        "Tombi! Special Edition"
+      ]
+    },
+    {
+      "id": "0400D1E0237CC000",
+      "kind": "application",
+      "names": [
+        "Monster Hunter Stories 3: Twisted Reflection"
+      ]
+    },
+    {
+      "id": "0400D28024076000",
+      "kind": "application",
+      "names": [
+        "Call of the Elder Gods"
+      ]
+    },
+    {
+      "id": "0400D30025242000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 BOMB BEE"
+      ]
+    },
+    {
+      "id": "0400D3F029270000",
+      "kind": "application",
+      "names": [
+        "Gobliiins Collection"
+      ]
+    },
+    {
+      "id": "0400D4201C6EA000",
+      "kind": "application",
+      "names": [
+        "Mario Tennis Fever"
+      ]
+    },
+    {
+      "id": "0400D68027B20000",
+      "kind": "application",
+      "names": [
+        "DayZ: Cool Edition"
+      ]
+    },
+    {
+      "id": "0400D7302662E000",
+      "kind": "application",
+      "names": [
+        "Heave Ho 2"
+      ]
+    },
+    {
+      "id": "0400D8D02466E000",
+      "kind": "application",
+      "names": [
+        "Console Archives TERRA CRESTA"
+      ]
+    },
+    {
+      "id": "0400D8D027BC8000",
+      "kind": "application",
+      "names": [
+        "Console Archives THE LEGEND OF KAGE"
+      ]
+    },
+    {
+      "id": "0400D940263CC000",
+      "kind": "application",
+      "names": [
+        "Onimusha: Way of the Sword"
+      ]
+    },
+    {
+      "id": "0400D97028CB6000",
+      "kind": "application",
+      "names": [
+        "Heartworm"
+      ]
+    },
+    {
+      "id": "0400D9E01D3E6000",
+      "kind": "application",
+      "names": [
+        "Pokémon Winds"
+      ]
+    },
+    {
+      "id": "0400D9E02053C000",
+      "kind": "application",
+      "names": [
+        "NOBUNAGA'S AMBITION: Awakening Complete Edition"
+      ]
+    },
+    {
+      "id": "0400DA10226BE000",
+      "kind": "application",
+      "names": [
+        "NBA 2K26"
+      ]
+    },
+    {
+      "id": "0400DAE0251C8000",
+      "kind": "application",
+      "names": [
+        "LEGO® Voyagers"
+      ]
+    },
+    {
+      "id": "0400DAE0251C9001",
+      "kind": "application",
+      "names": [
+        "LEGO® Voyagers"
+      ]
+    },
+    {
+      "id": "0400DB8025084000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 SCION"
+      ]
+    },
+    {
+      "id": "0400DBB02626E000",
+      "kind": "application",
+      "names": [
+        "HOT WHEELS™ Infinite Rush"
+      ]
+    },
+    {
+      "id": "0400DC401FCE6000",
+      "kind": "application",
+      "names": [
+        "BRAVELY DEFAULT FLYING FAIRY HD Remaster"
+      ]
+    },
+    {
+      "id": "0400DCC0223F8000",
+      "kind": "application",
+      "names": [
+        "No Sleep For Kaname Date - From AI: THE SOMNIUM FILES"
+      ]
+    },
+    {
+      "id": "0400DCD02519C000",
+      "kind": "application",
+      "names": [
+        "Console Archives ROHGA: ARMOR FORCE"
+      ]
+    },
+    {
+      "id": "0400DD30263FE000",
+      "kind": "application",
+      "names": [
+        "Kernel Hearts"
+      ]
+    },
+    {
+      "id": "0400DD5027B04000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 TEKKEN"
+      ]
+    },
+    {
+      "id": "0400DDB020648000",
+      "kind": "application",
+      "names": [
+        "Cyberpunk 2077: Ultimate Edition"
+      ]
+    },
+    {
+      "id": "0400DDF027542000",
+      "kind": "application",
+      "names": [
+        "Amanda the Adventurer 3"
+      ]
+    },
+    {
+      "id": "0400DE0026B22000",
+      "kind": "application",
+      "names": [
+        "Hell is Us"
+      ]
+    },
+    {
+      "id": "0400DF60259F6000",
+      "kind": "application",
+      "names": [
+        "METAL GEAR SOLID 4: Guns of the Patriots - Master Collection Version"
+      ]
+    },
+    {
+      "id": "0400DF9028C54000",
+      "kind": "application",
+      "names": [
+        "Deck of Haunts"
+      ]
+    },
+    {
+      "id": "0400DFA0246A6000",
+      "kind": "application",
+      "names": [
+        "Console Archives L'Empereur"
+      ]
+    },
+    {
+      "id": "0400DFF0273FA000",
+      "kind": "application",
+      "names": [
+        "Coffee Talk Tokyo"
+      ]
+    },
+    {
+      "id": "0400E070279B6000",
+      "kind": "application",
+      "names": [
+        "Amnesia: Rebirth"
+      ]
+    },
+    {
+      "id": "0400E13029AF2000",
+      "kind": "application",
+      "names": [
+        "Console Archives Chack'n Pop"
+      ]
+    },
+    {
+      "id": "0400E140216D4000",
+      "kind": "application",
+      "names": [
+        "SONIC X SHADOW GENERATIONS"
+      ]
+    },
+    {
+      "id": "0400E17026432000",
+      "kind": "application",
+      "names": [
+        "inKONBINI: One Store. Many Stories"
+      ]
+    },
+    {
+      "id": "0400E220275DC000",
+      "kind": "application",
+      "names": [
+        "Console Archives Hercules no eikou II Taitan no metsubou"
+      ]
+    },
+    {
+      "id": "0400E23021102000",
+      "kind": "application",
+      "names": [
+        "WILD HEARTS S"
+      ]
+    },
+    {
+      "id": "0400E2D028F7C000",
+      "kind": "application",
+      "names": [
+        "Tormented Souls 2"
+      ]
+    },
+    {
+      "id": "0400E32022656000",
+      "kind": "application",
+      "names": [
+        "ドラゴンクエストXI 過ぎ去りし時を求めて S"
+      ]
+    },
+    {
+      "id": "0400E380261E2000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 QUESTER"
+      ]
+    },
+    {
+      "id": "0400E3A024B4E000",
+      "kind": "application",
+      "names": [
+        "Fading Echo"
+      ]
+    },
+    {
+      "id": "0400E440238BC000",
+      "kind": "application",
+      "names": [
+        "Dear me, I was ..."
+      ]
+    },
+    {
+      "id": "0400E54024C2E000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 BATTLANTIS"
+      ]
+    },
+    {
+      "id": "0400E5502720C000",
+      "kind": "application",
+      "names": [
+        "Truxton Extreme"
+      ]
+    },
+    {
+      "id": "0400E570261A2000",
+      "kind": "application",
+      "names": [
+        "South of Midnight Weaver's Edition"
+      ]
+    },
+    {
+      "id": "0400E5B029092000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 Wiz"
+      ]
+    },
+    {
+      "id": "0400E7D0239DC000",
+      "kind": "application",
+      "names": [
+        "Mortal Kombat: Legacy Kollection"
+      ]
+    },
+    {
+      "id": "0400E86027798000",
+      "kind": "application",
+      "names": [
+        "Moss: The Forgotten Relic"
+      ]
+    },
+    {
+      "id": "0400E88025B1A000",
+      "kind": "application",
+      "names": [
+        "Star Fox™"
+      ]
+    },
+    {
+      "id": "0400E8D0265C8000",
+      "kind": "application",
+      "names": [
+        "FINAL FANTASY X/X-2 HD Remaster"
+      ]
+    },
+    {
+      "id": "0400E900246AA000",
+      "kind": "application",
+      "names": [
+        "Console Archives NOBUNAGA'S AMBITION II"
+      ]
+    },
+    {
+      "id": "0400E98025DE4000",
+      "kind": "application",
+      "names": [
+        "OPUS: Prism Peak"
+      ]
+    },
+    {
+      "id": "0400E9A025B02000",
+      "kind": "application",
+      "names": [
+        "Monopoly: Star Wars™ Heroes vs. Villains"
+      ]
+    },
+    {
+      "id": "0400E9D02894E000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 KARNOV"
+      ]
+    },
+    {
+      "id": "0400EA202949C000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 Mr.Do!'s Castle"
+      ]
+    },
+    {
+      "id": "0400EA6028FB8000",
+      "kind": "application",
+      "names": [
+        "Warrior Cats: Clans of the Forest"
+      ]
+    },
+    {
+      "id": "0400EBD0236AE000",
+      "kind": "application",
+      "names": [
+        "Tony Hawk's™ Pro Skater 3 + 4"
+      ]
+    },
+    {
+      "id": "0400EDD023C64000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 MACH BREAKERS"
+      ]
+    },
+    {
+      "id": "0400EE2024E98000",
+      "kind": "application",
+      "names": [
+        "Denshattack!"
+      ]
+    },
+    {
+      "id": "0400EEA025554000",
+      "kind": "application",
+      "names": [
+        "LEGO® Harry Potter™ Collection"
+      ]
+    },
+    {
+      "id": "0400EF4026274000",
+      "kind": "application",
+      "names": [
+        "Snoopy & The Great Mystery Club"
+      ]
+    },
+    {
+      "id": "0400F00022A1A000",
+      "kind": "application",
+      "names": [
+        "OBAKEIDORO 2: Chase & Seek"
+      ]
+    },
+    {
+      "id": "0400F0C0246DE000",
+      "kind": "application",
+      "names": [
+        "Console Archives Geki-Oh ShienRyu"
+      ]
+    },
+    {
+      "id": "0400F0E024D46000",
+      "kind": "application",
+      "names": [
+        "Lies of P: Complete Edition"
+      ]
+    },
+    {
+      "id": "0400F12025CCC000",
+      "kind": "application",
+      "names": [
+        "Shadow Tactics: Blades of the Shogun - Aiko's Choice"
+      ]
+    },
+    {
+      "id": "0400F16026F62000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 DEVASTATORS"
+      ]
+    },
+    {
+      "id": "0400F1C021178000",
+      "kind": "application",
+      "names": [
+        "Granblue Fantasy: Relink - Endless Ragnarok"
+      ]
+    },
+    {
+      "id": "0400F22025F02000",
+      "kind": "application",
+      "names": [
+        "The Last Salvage Squad"
+      ]
+    },
+    {
+      "id": "0400F23024BDE000",
+      "kind": "application",
+      "names": [
+        "Carmageddon: Rogue Shift"
+      ]
+    },
+    {
+      "id": "0400F410224DE000",
+      "kind": "application",
+      "names": [
+        "Middle-earth™: Shadow of War™: Definitive Edition"
+      ]
+    },
+    {
+      "id": "0400F470274C2000",
+      "kind": "application",
+      "names": [
+        "Stray"
+      ]
+    },
+    {
+      "id": "0400F4E022F4C000",
+      "kind": "application",
+      "names": []
+    },
+    {
+      "id": "0400F5802371E000",
+      "kind": "application",
+      "names": [
+        "ELDEN RING Tarnished Edition"
+      ]
+    },
+    {
+      "id": "0400F65024266000",
+      "kind": "application",
+      "names": [
+        "Yakuza Kiwami"
+      ]
+    },
+    {
+      "id": "0400F6D020A02000",
+      "kind": "application",
+      "names": [
+        "Suikoden I&II HD Remaster for Nintendo Switch 2: Gate Rune and Dunan Unification Wars"
+      ]
+    },
+    {
+      "id": "0400F7D0239A6000",
+      "kind": "application",
+      "names": [
+        "PowerWash Simulator 2"
+      ]
+    },
+    {
+      "id": "0400F7F02353E000",
+      "kind": "application",
+      "names": [
+        "Goodnight Universe"
+      ]
+    },
+    {
+      "id": "0400F8A0275F0000",
+      "kind": "application",
+      "names": [
+        "The Legend of Heroes: Trails from Zero"
+      ]
+    },
+    {
+      "id": "0400F8D026D6A000",
+      "kind": "application",
+      "names": [
+        "Demeo x Dungeons & Dragons: Battlemarked"
+      ]
+    },
+    {
+      "id": "0400F92028212000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 CYBER CYCLES"
+      ]
+    },
+    {
+      "id": "0400F97023C72000",
+      "kind": "application",
+      "names": [
+        "Disgaea 7 Complete"
+      ]
+    },
+    {
+      "id": "0400F98023D16000",
+      "kind": "application",
+      "names": [
+        "Arcade Archives 2 AQUA JET"
+      ]
+    },
+    {
+      "id": "0400F9A021142000",
+      "kind": "application",
+      "names": [
+        "DRAGON BALL: Sparking! ZERO"
+      ]
+    },
+    {
+      "id": "0400F9E025342000",
+      "kind": "application",
+      "names": [
+        "Bubsy 4D"
+      ]
+    },
+    {
+      "id": "0400FA6025B54000",
+      "kind": "application",
+      "names": [
+        "METAL GEAR SOLID: Peace Walker - Master Collection Version"
+      ]
+    },
+    {
+      "id": "0400FDB022B7C000",
+      "kind": "application",
+      "names": [
+        "Tomb Raider: Definitive Edition"
+      ]
+    },
+    {
+      "id": "0400FED0215A4000",
+      "kind": "application",
+      "names": [
+        "Star Wars Outlaws Gold Edition"
+      ]
+    },
+    {
+      "id": "0400FF8023CF0000",
+      "kind": "application",
+      "names": [
+        "They are Billions"
+      ]
+    },
+    {
+      "id": "0400FF902081C000",
+      "kind": "application",
+      "names": [
+        "Apex Legends™"
+      ]
+    }
+  ]
+}

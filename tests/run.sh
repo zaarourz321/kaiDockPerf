@@ -1,15 +1,13 @@
 #!/bin/sh
-# Builds and runs the host checks with the host compiler. Run from anywhere.
-set -e
-here=$(dirname "$0")
-src="$here/../backend/source"
-out=${TMPDIR:-/tmp}/dockperf-host-test
-cc -std=gnu11 -Wall -Wextra -Wformat=2 -Werror -fsanitize=address,undefined -g \
-  -I"$here/../common" "$here/test.c" "$src/config.c" "$src/hold.c" "$src/policy.c" \
-  "$src/logsink.c" "$src/seen.c" -o "$out"
-"$out"
-ui="$here/../ui/source"
-cc -std=gnu11 -Wall -Wextra -Wformat=2 -Werror -fsanitize=address,undefined -g \
-  -I"$here/../common" "$here/ui_test.c" "$ui/kaihen_ini.c" "$ui/module.c" "$ui/games.c" "$ui/rates.c" \
-  "$src/seen.c" -o "$out-ui"
-"$out-ui"
+set -eu
+cd "$(dirname "$0")/.."
+sh backend/rewrite/test.sh
+test_dir=$(mktemp -d)
+trap 'rm -f "$test_dir"/*; rmdir "$test_dir"' EXIT
+cc -std=gnu11 -Wall -Wextra -Werror -fsanitize=address,undefined -Icommon \
+  tests/ui_test.c ui/source/kaihen_ini.c ui/source/module.c ui/source/games.c ui/source/rates.c \
+  backend/source/seen.c -o "$test_dir/ui"
+"$test_dir/ui"
+c++ -std=gnu++17 -Wall -Wextra -Werror -fsanitize=address,undefined -Icommon -Iui/source \
+  tests/overlay_status.cpp -o "$test_dir/overlay-status"
+"$test_dir/overlay-status"

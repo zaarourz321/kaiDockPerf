@@ -2,3 +2,12 @@
 /hook/build/
 /ui/build/
 /dist/
+/overlay/build/
+/overlay/build_switch2/
+/overlay/out/
+/overlay/*.elf
+/overlay/*.nacp
+/overlay/*.ovl
+/overlay/*.zip
+*.core
+core

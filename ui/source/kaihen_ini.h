@@ -10,6 +10,7 @@
 #define KAIHEN_INI_MAX_GAMES 64
 
 // [modules] attach: 1 or 0, 0 when absent or invalid (HEN's default).
+bool kaihen_ini_layeredfs(const char *text);
 int kaihen_ini_global_attach(const char *text);
 // The game's own attach: 1 or 0, -1 when no [game.<ID>] section sets it.
 int kaihen_ini_game_attach(const char *text, uint64_t program_id);

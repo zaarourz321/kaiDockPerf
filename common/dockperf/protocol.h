@@ -5,6 +5,7 @@
 
 #include <stdint.h>
 
+#define DockPerfStatus_ExternalClocks (UINT32_C(1) << 31)
 #define DOCKPERF_PLUGIN_NAME "dockperf"
 #define DOCKPERF_PROTOCOL_VERSION 1
 #define DOCKPERF_MAILBOX_MAGIC 0x46504b44u // "DKPF"
@@ -32,12 +33,15 @@ typedef enum {
     DockPerfCommand_SetGlobal = 7,
     DockPerfCommand_GetClockRange = 8,
     DockPerfCommand_GetLogInfo = 9,
+    DockPerfCommand_RefreshMode = 10,
+    DockPerfCommand_GetFocusStatus = 11,
+    DockPerfCommand_SaveDefaults = 12,
     DockPerfCommand_ModuleRegister = 32,
     DockPerfCommand_ModuleReport = 33,
     DockPerfCommand_ModulePoll = 34,
 } DockPerfCommand;
 
-typedef enum { DockPerfMode_System = 0, DockPerfMode_Docked = 1, DockPerfMode_Handheld = 2 } DockPerfMode;
+typedef enum { DockPerfMode_System = 0, DockPerfMode_Docked = 1, DockPerfMode_Handheld = 2, DockPerfMode_HandheldPlus = 3 } DockPerfMode;
 
 typedef enum {
     DockPerfKey_Default = 0,
@@ -52,7 +56,8 @@ enum {
     DockPerfField_Cpu = 1u << 2,
     DockPerfField_Gpu = 1u << 3,
     DockPerfField_Mem = 1u << 4,
-    DockPerfField_All = 0x1f,
+    DockPerfField_Battery = 1u << 5,
+    DockPerfField_All = 0x3f,
 };
 
 typedef struct {
@@ -66,15 +71,18 @@ typedef struct {
     uint32_t set_mask; // DockPerfField_*; [default] always sets every field
     uint8_t mode;      // DockPerfMode
     uint8_t notify;
-    uint8_t reserved[2];
+    uint8_t battery;
+    uint8_t reserved[1];
     uint32_t cpu_hz, gpu_hz, mem_hz; // 0 = the system's rate
 } DockPerfProfile;
 
 typedef struct {
-    uint8_t enabled, log, diag, reserved;
+    uint8_t enabled, log, diag, battery_min_pct;
     uint32_t interval_ms;
     uint32_t soc_limit_c, soc_resume_c;
 } DockPerfGlobal;
+
+typedef struct { DockPerfProfile profile; uint32_t battery_min_pct; } DockPerfDefaults;
 
 enum {
     DockPerfStatus_Running = 1u << 0,
@@ -85,6 +93,29 @@ enum {
     DockPerfStatus_Hot = 1u << 5,
     DockPerfStatus_Failed = 1u << 6,
     DockPerfStatus_Module = 1u << 7,
+    DockPerfStatus_Unplugged = 1u << 8,
+    DockPerfStatus_BatteryReady = 1u << 9,
+    DockPerfStatus_BatteryAllowed = 1u << 10,
+    DockPerfStatus_LowBattery = 1u << 11,
+    DockPerfStatus_Disabled = 1u << 12,
+    DockPerfStatus_ApmUnknown = 1u << 13,
+    DockPerfStatus_Stabilizing = 1u << 14,
+    DockPerfStatus_ChargeUnknown = 1u << 15,
+    DockPerfStatus_PowerUnknown = 1u << 16,
+    DockPerfStatus_StartSystem = 1u << 17,
+    DockPerfStatus_StartDocked = 1u << 18,
+    DockPerfStatus_StartNotify = 1u << 19,
+    DockPerfStatus_Observed = 1u << 20,
+    DockPerfStatus_ModeRead = 1u << 21,
+    DockPerfStatus_InitialCommand = 1u << 22,
+    DockPerfStatus_NoOverride = 1u << 23,
+    DockPerfStatus_RatesBelow = 1u << 24,
+    DockPerfStatus_RatesUnknown = 1u << 25,
+    DockPerfStatus_NoTargets = 1u << 26,
+    DockPerfStatus_StartHandheld = 1u << 27,
+    DockPerfStatus_Live = 1u << 28,
+    DockPerfStatus_NotifyNow = 1u << 29,
+    DockPerfStatus_EventSent = 1u << 30,
 };
 
 typedef struct {
@@ -97,6 +128,28 @@ typedef struct {
     uint8_t mode;     // the profile's DockPerfMode
     uint8_t source;   // DockPerfKeyKind the profile came from
 } DockPerfStatus;
+
+typedef enum {
+    FocusUnknown, FocusExact, FocusBase, FocusOtherApp, FocusApplet, FocusLost,
+    FocusLaunch, FocusExit, FocusPower, FocusServiceError, FocusNoEvents,
+    FocusNoApp, FocusShortRead
+} DockPerfFocusReason;
+
+typedef struct {
+    uint64_t event_program;
+    uint32_t result;
+    uint32_t reason;
+} DockPerfFocus;
+
+typedef struct {
+    DockPerfStatus status;
+    DockPerfFocus focus;
+} DockPerfFocusStatus;
+#ifdef __cplusplus
+static_assert(sizeof(DockPerfFocusStatus)==64);
+#else
+_Static_assert(sizeof(DockPerfFocusStatus)==64,"focus reply layout");
+#endif
 
 typedef struct {
     uint32_t list_type; // PcvClockRatesListType, 0 when unknown
@@ -119,6 +172,7 @@ enum {
     DockPerfModuleFlag_Inject = 1u << 4,
     DockPerfModuleFlag_Poll = 1u << 5,      // fetch the mailbox over IPC instead of being written
     DockPerfModuleFlag_SendBuildId = 1u << 6,
+    DockPerfModuleFlag_Live = 1u << 7,
 };
 
 typedef enum { DockPerfHookMethod_Auto = 0, DockPerfHookMethod_Slot = 1, DockPerfHookMethod_Code = 2 } DockPerfHookMethod;
@@ -135,7 +189,7 @@ typedef struct {
     uint32_t protocol;
     uint32_t flags;       // DockPerfModuleFlag_*
     uint8_t hook_method;  // DockPerfHookMethod
-    uint8_t mode;         // the profile's DockPerfMode; System means install nothing
+    uint8_t mode;         // the profile's DockPerfMode; System passes through real values
     uint8_t report_op, report_perf;
     uint8_t notify;
     uint8_t reserved[3];

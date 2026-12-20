@@ -14,7 +14,8 @@
 #include <kaihen.h>
 #include <dockperf/protocol.h>
 
-#define MODULE_VERSION 1
+#include "live.h"
+#define MODULE_VERSION 3
 #define MAX_CODE_MODULES 32
 #define ELF_JUMP_SLOT 1026
 #define ELF_GLOB_DAT 1025
@@ -57,7 +58,7 @@ static u32 module_flags;
 static Service backend;     // open while polling
 static u64 process_id;
 static u64 last_poll_tick;
-static u32 pending_messages; // bit 0: operation mode, bit 1: performance mode
+static uint64_t notification_cursor;
 
 //----------------------------------------------------------------------------- the hooks
 
@@ -137,28 +138,15 @@ static bool take_message(u32 *message)
         return false;
     poll_backend();
     const DockPerfMailboxCommand command = read_command();
-    u32 delivered = __atomic_load_n(&dockperfMailbox.delivered_seq, __ATOMIC_ACQUIRE);
-    if (command.seq != delivered && command.notify &&
-        __atomic_compare_exchange_n(&dockperfMailbox.delivered_seq, &delivered, command.seq, false,
-                                    __ATOMIC_ACQ_REL, __ATOMIC_RELAXED)) {
-        u32 bits = 0;
-        if (__atomic_load_n(&dockperfMailbox.op_notify, __ATOMIC_RELAXED) != 0)
-            bits |= 1;
-        if (__atomic_load_n(&dockperfMailbox.perf_notify, __ATOMIC_RELAXED) != 0)
-            bits |= 2;
-        __atomic_fetch_or(&pending_messages, bits, __ATOMIC_ACQ_REL);
-    }
-    u32 pending = __atomic_load_n(&pending_messages, __ATOMIC_ACQUIRE);
-    while (pending) {
-        const u32 bit = pending & 1 ? 1 : 2;
-        if (__atomic_compare_exchange_n(&pending_messages, &pending, pending & ~bit, false, __ATOMIC_ACQ_REL,
-                                        __ATOMIC_ACQUIRE)) {
-            *message = bit == 1 ? DOCKPERF_MESSAGE_OPERATION_MODE_CHANGED : DOCKPERF_MESSAGE_PERFORMANCE_MODE_CHANGED;
-            __atomic_fetch_add(&dockperfMailbox.injected, 1, __ATOMIC_RELAXED);
-            return true;
-        }
-    }
-    return false;
+    const u32 event = dockperf_next_event(&notification_cursor, command,
+        __atomic_load_n(&dockperfMailbox.op_notify, __ATOMIC_RELAXED) != 0,
+        __atomic_load_n(&dockperfMailbox.perf_notify, __ATOMIC_RELAXED) != 0);
+    if (!event)
+        return false;
+    *message = event;
+    __atomic_store_n(&dockperfMailbox.delivered_seq, command.seq, __ATOMIC_RELEASE);
+    __atomic_fetch_add(&dockperfMailbox.injected, 1, __ATOMIC_RELAXED);
+    return true;
 }
 
 static bool hookTryPopNotificationMessage(u32 *message)
@@ -500,12 +488,21 @@ __attribute__((visibility("hidden"))) void dockperfHookInit(void)
         .seq = reply.seq, .report_op = reply.report_op, .report_perf = reply.report_perf, .notify = reply.notify,
     };
     memcpy(&dockperfMailbox.command, &initial, sizeof(initial));
+    notification_cursor = ((uint64_t)reply.seq << 2) | 3u;
     dockperfMailbox.delivered_seq = reply.seq;
     module_flags = reply.flags;
 
+    // A disabled/system profile is a true no-op.  Close both sessions before
+    // returning so the attach module cannot leave an extra backend or RO
+    // session in the game process while Ultrahand is running.
+    if (!dockperf_session_enabled(&reply)) {
+        serviceClose(&backend);
+        return;
+    }
+
     HookContext context = { .ro = &ro, .method = reply.hook_method, .report = { .process_id = process_id,
                                                                                   .kind = DockPerfReport_Hooks } };
-    if (reply.mode != DockPerfMode_System && (module_flags & DockPerfModuleFlag_Hook)) {
+    if (dockperf_session_enabled(&reply)) {
         fill_hooks();
         const u64 self = (u64)__module_start;
         u32 wanted = (1u << DockPerfHook_Count) - 1;

@@ -80,6 +80,9 @@ static void make_nso(uint8_t *out, uint8_t value)
 
 static void test_module(void)
 {
+    assert(kaihen_ini_layeredfs(""));
+    assert(!kaihen_ini_layeredfs("[layeredfs]\nenabled = false ; test\n[other]\nenabled = true"));
+    assert(kaihen_ini_layeredfs("[layeredfs]\nenabled = 0\nenabled = 1"));
     char attach[300], path[400];
     snprintf(attach, sizeof(attach), "%s/attach", dir);
     mkdir(attach, 0777);

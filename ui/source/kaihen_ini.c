@@ -121,6 +121,21 @@ static SectionKind section_kind(Span name, uint64_t *program_id)
     return SectionOther;
 }
 
+bool kaihen_ini_layeredfs(const char *text)
+{
+    int enabled = 1;
+    bool active = false;
+    const size_t length = strlen(text);
+    Line line;
+    for (size_t offset = 0; read_line(text, length, offset, &line); offset = line.next) {
+        if (line.kind == LineSection)
+            active = equals(line.section, "layeredfs");
+        else if (active && line.kind == LineKey && equals(line.key, "enabled"))
+            parse_bool(line.value, &enabled);
+    }
+    return enabled != 0;
+}
+
 int kaihen_ini_global_attach(const char *text)
 {
     const size_t length = strlen(text);

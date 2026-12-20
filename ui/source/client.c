@@ -1,130 +1,137 @@
 #include "client.h"
-
+#include <dockperf/ipc.h>
 #include <string.h>
-#include <kaihen.h>
 
 #define ResultFailed MAKERESULT(Module_Libnx, LibnxError_IoError)
 #define ResultReadOnly MAKERESULT(Module_Libnx, LibnxError_NotInitialized)
 #define ResultNoProfile MAKERESULT(Module_Libnx, LibnxError_NotFound)
 
-static Result open_backend(Service *out)
-{
-    Service ro, hen;
-    Result rc = kaihenGetRoSession(&ro); // borrowed from hbloader: not closed
-    if (R_FAILED(rc))
-        return rc;
-    rc = kaihenOpenHomebrewSession(&ro, &hen);
-    if (R_FAILED(rc))
-        return rc;
-    HenPluginName name = { 0 };
-    memcpy(name.name, DOCKPERF_PLUGIN_NAME, sizeof(DOCKPERF_PLUGIN_NAME));
-    rc = henOpenPlugin(&hen, &name, out);
-    serviceClose(&hen);
-    return rc;
+void client_open(Client *c) {
+    memset(c, 0, sizeof(*c));
+    dp_defaults(&c->file);
+    c->open_rc = dockperfConnect(&c->backend, &c->backend_version);
+    c->protocol = DOCKPERF_PROTOCOL_VERSION;
+    c->state = R_SUCCEEDED(c->open_rc)                                             ? ClientOnline
+               : c->open_rc == MAKERESULT(Module_Libnx, LibnxError_IncompatSysVer) ? ClientMismatch
+                                                                                   : ClientOffline;
+    if (c->state == ClientOffline)
+        (void)dp_load(DOCKPERF_CONFIG_PATH, &c->file);
 }
-
-void client_open(Client *client)
-{
-    memset(client, 0, sizeof(*client));
-    client->open_rc = open_backend(&client->backend);
-    if (R_SUCCEEDED(client->open_rc)) {
-        u32 reply[2] = { 0 };
-        client->open_rc = serviceDispatchOut(&client->backend, DockPerfCommand_GetVersion, reply);
-        client->protocol = reply[0];
-        client->backend_version = reply[1];
-    }
-    if (R_SUCCEEDED(client->open_rc)) {
-        client->state = client->protocol == DOCKPERF_PROTOCOL_VERSION ? ClientOnline : ClientMismatch;
+void client_close(Client *c) {
+    if (serviceIsActive(&c->backend))
+        serviceClose(&c->backend);
+}
+bool client_writable(const Client *c) { return c->state != ClientMismatch; }
+bool client_status(Client *c, DockPerfStatus *out) {
+    memset(out, 0, sizeof(*out));
+    if (c->state == ClientOffline)
+        client_open(c);
+    if (c->state != ClientOnline)
+        return false;
+    Result rc = serviceDispatchOut(&c->backend, DockPerfCommand_GetStatus, *out);
+    if (R_SUCCEEDED(rc))
+        return true;
+    client_close(c);
+    client_open(c);
+    c->open_rc = rc;
+    return false;
+}
+bool client_log_info(Client *c, DockPerfLogInfo *out) {
+    memset(out, 0, sizeof(*out));
+    return c->state == ClientOnline &&
+           R_SUCCEEDED(serviceDispatchOut(&c->backend, DockPerfCommand_GetLogInfo, *out));
+}
+void client_clock_range(Client *c, int clock, DockPerfClockRange *out) {
+    static const u32 caps[] = {DP_CPU_CAP, DP_GPU_CAP, DP_MEM_CAP};
+    memset(out, 0, sizeof(*out));
+    if (clock < 0 || clock >= 3)
         return;
-    }
-    if (serviceIsActive(&client->backend))
-        serviceClose(&client->backend);
-    client->state = ClientOffline;
-    config_load(DOCKPERF_CONFIG_PATH, &client->file, &client->report);
-}
-
-void client_close(Client *client)
-{
-    if (serviceIsActive(&client->backend))
-        serviceClose(&client->backend);
-}
-
-bool client_writable(const Client *client)
-{
-    return client->state != ClientMismatch;
-}
-
-bool client_status(Client *client, DockPerfStatus *out)
-{
-    memset(out, 0, sizeof(*out));
-    return client->state == ClientOnline &&
-           R_SUCCEEDED(serviceDispatchOut(&client->backend, DockPerfCommand_GetStatus, *out));
-}
-
-bool client_log_info(Client *client, DockPerfLogInfo *out)
-{
-    memset(out, 0, sizeof(*out));
-    return client->state == ClientOnline &&
-           R_SUCCEEDED(serviceDispatchOut(&client->backend, DockPerfCommand_GetLogInfo, *out));
-}
-
-void client_clock_range(Client *client, int clock, DockPerfClockRange *out)
-{
-    static const u32 caps[3] = { CPU_MAX_HZ, GPU_MAX_HZ, MEM_MAX_HZ };
-    memset(out, 0, sizeof(*out));
-    const u32 index = (u32)clock;
-    if (client->state == ClientOnline &&
-        R_SUCCEEDED(serviceDispatchInOut(&client->backend, DockPerfCommand_GetClockRange, index, *out)))
+    u32 index = (u32)clock;
+    if (c->state == ClientOnline &&
+        R_SUCCEEDED(serviceDispatchInOut(&c->backend, DockPerfCommand_GetClockRange, index, *out)))
         return;
     out->cap_hz = caps[clock];
 }
-
-bool client_get_profile(Client *client, const DockPerfKey *key, DockPerfProfile *out)
-{
-    if (client->state != ClientOffline)
-        return R_SUCCEEDED(serviceDispatchInOut(&client->backend, DockPerfCommand_GetProfile, *key, *out));
-    if (key->kind == DockPerfKey_Default) {
-        *out = client->file.defaults;
+bool client_get_profile(Client *c, const DockPerfKey *key, DockPerfProfile *out) {
+    memset(out, 0, sizeof(*out));
+    if (c->state == ClientOnline)
+        return R_SUCCEEDED(
+            serviceDispatchInOut(&c->backend, DockPerfCommand_GetProfile, *key, *out));
+    if (c->state != ClientOffline)
+        return false;
+    if (!key->kind) {
+        *out = c->file.defaults;
         return true;
     }
-    const int index = config_find(&client->file, key);
-    if (index < 0)
+    int i = dp_find(&c->file, key);
+    if (i < 0)
         return false;
-    *out = client->file.exceptions[index];
+    *out = c->file.profiles[i];
     return true;
 }
-
-// Offline: applies the change to a copy of the file and saves it; the copy is kept on success.
-static Result save_offline(Client *client, const Config *next)
-{
-    if (!config_save(DOCKPERF_CONFIG_PATH, next))
+static Result save_offline(Client *c, const DpSettings *next) {
+    if (!dp_save(DOCKPERF_CONFIG_PATH, next))
         return ResultFailed;
-    client->file = *next;
+    c->file = *next;
     return 0;
 }
-
-Result client_set_profile(Client *client, const DockPerfProfile *profile)
-{
-    if (client->state == ClientMismatch)
-        return ResultReadOnly;
-    if (client->state == ClientOnline)
-        return serviceDispatchIn(&client->backend, DockPerfCommand_SetProfile, *profile);
-    static Config next;
-    next = client->file;
-    if (!config_set_profile(&next, profile))
-        return ResultFailed;
-    return save_offline(client, &next);
+bool client_global(Client *c, DockPerfGlobal *g) {
+    if (c->state == ClientOffline) {
+        *g = c->file.global;
+        return true;
+    }
+    return c->state == ClientOnline &&
+           R_SUCCEEDED(serviceDispatchOut(&c->backend, DockPerfCommand_GetGlobal, *g));
 }
-
-Result client_delete_profile(Client *client, const DockPerfKey *key)
-{
-    if (client->state == ClientMismatch)
+Result client_set_global(Client *c, const DockPerfGlobal *g) {
+    if (!dp_global_valid(g))
+        return ResultFailed;
+    if (c->state == ClientOnline)
+        return serviceDispatchIn(&c->backend, DockPerfCommand_SetGlobal, *g);
+    if (c->state != ClientOffline)
         return ResultReadOnly;
-    if (client->state == ClientOnline)
-        return serviceDispatchIn(&client->backend, DockPerfCommand_DeleteProfile, *key);
-    static Config next;
-    next = client->file;
-    if (!config_delete_profile(&next, key))
+    DpSettings next = c->file;
+    next.global = *g;
+    return save_offline(c, &next);
+}
+unsigned client_battery_min(Client *c) {
+    DockPerfGlobal g;
+    return client_global(c, &g) ? g.battery_min_pct : 0;
+}
+Result client_save_defaults(Client *c, const DockPerfProfile *p, unsigned pct) {
+    if (pct < 1 || pct > 100 || p->key.kind)
+        return ResultFailed;
+    if (c->state == ClientOnline) {
+        DockPerfDefaults req = {.profile = *p, .battery_min_pct = pct};
+        return serviceDispatchIn(&c->backend, DockPerfCommand_SaveDefaults, req);
+    }
+    if (c->state != ClientOffline)
+        return ResultReadOnly;
+    DpSettings next = c->file;
+    if (!dp_set(&next, p))
+        return ResultFailed;
+    next.global.battery_min_pct = (uint8_t)pct;
+    dp_activate_profile(&next, p);
+    return save_offline(c, &next);
+}
+Result client_set_profile(Client *c, const DockPerfProfile *p) {
+    if (c->state == ClientOnline)
+        return serviceDispatchIn(&c->backend, DockPerfCommand_SetProfile, *p);
+    if (c->state != ClientOffline)
+        return ResultReadOnly;
+    DpSettings next = c->file;
+    if (!dp_set(&next, p))
+        return ResultFailed;
+    dp_activate_profile(&next, p);
+    return save_offline(c, &next);
+}
+Result client_delete_profile(Client *c, const DockPerfKey *k) {
+    if (c->state == ClientOnline)
+        return serviceDispatchIn(&c->backend, DockPerfCommand_DeleteProfile, *k);
+    if (c->state != ClientOffline)
+        return ResultReadOnly;
+    DpSettings next = c->file;
+    if (!dp_delete(&next, k))
         return ResultNoProfile;
-    return save_offline(client, &next);
+    return save_offline(c, &next);
 }

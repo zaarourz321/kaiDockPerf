@@ -13,7 +13,7 @@ typedef struct {
     unsigned count, order;
     uint64_t last_pid, last_log;
     uint64_t logged_pid, logged_registration, logged_program;
-    uint32_t flags;
+    uint32_t flags, logged_seq;
     DockPerfModuleReport logged_report;
     DockPerfClockStatus logged_clocks;
     bool logged;

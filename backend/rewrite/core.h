@@ -1,7 +1,7 @@
 #pragma once
 #include "settings.h"
 #include <stddef.h>
-#define DP_VERSION 22
+#define DP_VERSION 23
 typedef struct {
     uint64_t time_ms, pid, program;
     uint8_t build[16];
@@ -26,7 +26,7 @@ typedef struct {
     uint64_t capture_ignore_pid;
     DockPerfMailboxCommand command;
     uint64_t registered_at, hen_program;
-    uint32_t initial_seq, initial_flags;
+    uint32_t initial_seq, initial_flags, sync_flags;
     bool hot, latched, registered, dirty;
 } DpCore;
 typedef enum { DpOk, DpBadInput, DpNotFound, DpIo } DpError;

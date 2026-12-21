@@ -46,7 +46,14 @@ typedef enum {
     DockPerfCommand_ModuleRegister = 32,
     DockPerfCommand_ModuleReport = 33,
     DockPerfCommand_ModulePoll = 34,
+    DockPerfCommand_ModuleSync = 35,
 } DockPerfCommand;
+
+// v4 module: acknowledge the revision received, queried and announced separately.
+typedef struct {
+    uint64_t process_id;
+    uint32_t received_seq, read_seq, event_seq, reserved;
+} DockPerfModuleSync;
 
 typedef enum {
     DockPerfCapture_Idle, DockPerfCapture_Armed, DockPerfCapture_Queued,
@@ -146,6 +153,7 @@ enum {
     DockPerfStatus_Live = 1u << 28,
     DockPerfStatus_NotifyNow = 1u << 29,
     DockPerfStatus_EventSent = 1u << 30,
+    DockPerfStatus_Sync = 1u << 31,
 };
 
 typedef struct {

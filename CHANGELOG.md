@@ -1,5 +1,12 @@
 # Release features
 
+## 3.3.2 prerelease
+
+- Combined DockPerf and kaiHEN FPS module with a shared background sampler.
+- Live mode delivery and feedback for each request, including return to System.
+- Reapply, inherited settings and game-query status in UltraHand.
+- Backend v23 retains support for earlier modules. Install module v4 for live feedback.
+
 ## 3.3.1
 
 - Optional Clock selection in the NRO and overlay: SkyOC / External or DockPerf.

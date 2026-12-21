@@ -8,9 +8,14 @@ cc -std=gnu11 -Wall -Wextra -Werror -fsanitize=address,undefined -Icommon \
   tests/ui_test.c ui/source/kaihen_ini.c ui/source/module.c ui/source/games.c ui/source/rates.c \
   backend/source/seen.c -o "$test_dir/ui"
 "$test_dir/ui"
+cc -std=gnu11 -Wall -Wextra -Werror -fsanitize=address,undefined -Icommon \
+  -c ui/source/rates.c -o "$test_dir/rates.o"
 c++ -std=gnu++17 -Wall -Wextra -Werror -fsanitize=address,undefined -Icommon -Iui/source \
-  tests/overlay_status.cpp -o "$test_dir/overlay-status"
+  tests/overlay_status.cpp "$test_dir/rates.o" -o "$test_dir/overlay-status"
 "$test_dir/overlay-status"
+cc -std=gnu11 -Wall -Wextra -Werror -fsanitize=address,undefined -Icommon \
+  tests/live_sync.c backend/rewrite/core.c backend/rewrite/settings.c -o "$test_dir/live-sync"
+"$test_dir/live-sync"
 cc -std=gnu11 -Wall -Wextra -Werror -fsanitize=address,undefined -Icommon \
   tests/capture.c backend/rewrite/capture.c -o "$test_dir/capture"
 "$test_dir/capture"

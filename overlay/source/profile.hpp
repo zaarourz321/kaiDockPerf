@@ -2,6 +2,7 @@
 #include <dockperf/protocol.h>
 #include <cstring>
 #include <cstdio>
+#include <string>
 extern "C" {
 #include "rates.h"
 }
@@ -66,6 +67,20 @@ inline const char *holdReason(const DockPerfStatus& s){
         return s.report_op==DOCKPERF_OP_HANDHELD && s.report_perf==DOCKPERF_PERF_BOOST?"Handheld+":"Boost inactive";
     return s.report_op==DOCKPERF_OP_CONSOLE?"Docked target":"Pass-through";
 }
+inline bool canRefresh(const DockPerfStatus& s) {
+    const uint32_t need=DockPerfStatus_Module|DockPerfStatus_Live|DockPerfStatus_NotifyNow;
+    return s.program_id && (s.flags & need)==need &&
+        !(s.flags & (DockPerfStatus_Disabled|DockPerfStatus_Failed|DockPerfStatus_NoOverride));
+}
+inline const char *delivery(const DockPerfStatus& s) {
+    if (!(s.flags & DockPerfStatus_Module)) return "Waiting for module";
+    if (!(s.flags & DockPerfStatus_Sync)) return "Update module";
+    if (!(s.flags & DockPerfStatus_Live)) return "Unavailable";
+    if (!(s.flags & DockPerfStatus_Observed)) return "Waiting for sync";
+    if (s.flags & DockPerfStatus_ModeRead) return "Game queried mode";
+    if (s.flags & DockPerfStatus_EventSent) return "Event received";
+    return "Module received";
+}
 inline bool identified(const DockPerfStatus& s) {
     const uint8_t empty[DOCKPERF_BUILD_ID_SIZE]{};
     return (s.flags & DockPerfStatus_Running) && s.program_id &&
@@ -117,6 +132,10 @@ struct Editor {
     uint32_t value(int i)const{
         unsigned bit=1u<<i;
         return get((draft.set_mask&bit)?draft:(program.set_mask&bit)?program:base,i);
+    }
+    std::string display(int i)const{
+        const char* label=i==0?mode(value(i)):(value(i)?"On":"Off");
+        return draft.key.kind && !(draft.set_mask&(1u<<i)) ? std::string("Auto / ")+label : label;
     }
     // A cycles from inherited to explicit values and back to inherited.
     void cycle(int i){

@@ -4,9 +4,9 @@ Choose how supported Switch 2 games behave in handheld play: **System, Docked, H
 
 Based on **[kaiDockPerf by skyerday](https://github.com/skyerday/kaiDockPerf)**. Fork enhancements and maintenance by **[ZaarourZ](https://github.com/zaarourz321)**. The original author's credits, license and project history are retained.
 
-**[Download the latest release](https://github.com/zaarourz321/kaiDockPerf/releases/latest)** — choose `kaiDockPerf-3.3.1-SD.zip` for installation.
+**[Download the 3.3.2 prerelease](https://github.com/zaarourz321/kaiDockPerf/releases/tag/v3.3.2)** · [Stable releases](https://github.com/zaarourz321/kaiDockPerf/releases/latest)
 
-Release **3.3.1** includes NRO/overlay **3.3.0** and backend **v22**. External clock control is the default. The optional managed-clock feature is pending console validation.
+**3.3.2** pairs the NRO and overlay with backend **v23** and in-game module **v4**. The module includes kaiHEN FPS telemetry for use with FPS Monitor. Live switching has passed simulated tests and still needs console verification. External clock control remains the default.
 
 ## What this fork adds
 
@@ -27,7 +27,7 @@ The release contains a backend NSO, a graphical NRO and an UltraHand overlay. Th
 
 ## Install
 
-1. Download `kaiDockPerf-3.3.1-SD.zip` from [Releases](https://github.com/zaarourz321/kaiDockPerf/releases/latest).
+1. Close the game and back up your current files. Download `kaiDockPerf-3.3.2-SD.zip` from [Releases](https://github.com/zaarourz321/kaiDockPerf/releases/tag/v3.3.2).
 2. Extract it to the **SD card root**, merging the `kaihen` and `switch` folders. The files should be:
 
    | File | SD location |
@@ -47,7 +47,13 @@ In the DockPerf overlay:
 
 1. Turn **Mode control** on.
 2. Select a **Mode** from the table below.
-3. Choose **Apply & save**.
+3. Leave **Notifications** on, choose **Apply & save** and return to the game.
+
+**Auto** indicates an inherited setting. **Live mode** tracks the most recent request. **Module received** confirms delivery to the in-game module. **Event received** means the game took a change notification. **Game queried mode** means the game requested an operation or performance mode for this change. A query alone cannot confirm a visible graphics change. Choose **Reapply** on the same row to resend the request.
+
+### Using FPS Monitor
+
+DockPerf and kaiHEN share `/kaihen/bin/attach/subsdk`. Install the combined module from this NRO after a kaiHEN update. Leave the FPS Monitor plugin and overlay installed. Only one UltraHand overlay runs at once, so reopen FPS Monitor when finished with DockPerf. The module continues to sync mode changes when the overlay is closed.
 
 | Mode | What it requests |
 |---|---|
@@ -96,9 +102,9 @@ Unofficial homebrew; game compatibility varies. Back up saves before use. The NR
 With the `ounce-devkit:latest` Docker image available:
 
 ```sh
-git clone --recurse-submodules https://github.com/zaarourz321/kaiDockPerf.git
+git clone https://github.com/zaarourz321/kaiDockPerf.git
 cd kaiDockPerf
-sh tools/release.sh 3.3.1
+sh tools/release.sh 3.3.2
 ```
 
 This builds the backend, module, NRO and overlay, runs the host tests and creates the SD ZIP. See [DEPENDENCIES.md](DEPENDENCIES.md) for the pinned toolchain, kaiHEN and overlay dependencies.

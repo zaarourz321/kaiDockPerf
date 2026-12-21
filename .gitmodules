@@ -1,3 +1,0 @@
-[submodule "third_party/kaihen"]
-	path = third_party/kaihen
-	url = https://github.com/ouncebrew/kaihen.git

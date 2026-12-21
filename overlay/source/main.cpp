@@ -23,7 +23,7 @@ class Controls final : public tsl::Gui {
     DockPerfStatus current{};
     DockPerfGlobal global{};
     dp::Editor editor{};
-    Item *mode{}, *battery{}, *notify{}, *save{}, *enabled{}, *power{}, *temperature{},
+    Item *mode{}, *battery{}, *notify{}, *save{}, *enabled{}, *power{}, *temperature{}, *delivery{},
         *clocks[3]{};
     bool online = false;
     u64 last = 0;
@@ -75,14 +75,16 @@ class Controls final : public tsl::Gui {
         return true;
     }
     void render() {
-        mode->setValue(dp::mode(editor.value(0)));
-        battery->setValue(editor.value(5) ? "On" : "Off");
-        notify->setValue(editor.value(1) ? "On" : "Off");
+        mode->setValue(editor.display(0));
+        battery->setValue(editor.display(5));
+        notify->setValue(editor.display(1));
         enabled->setValue(global.enabled ? "On" : "Off");
+        delivery->setValue(online ? dp::delivery(current) : "Disconnected");
         save->setValue(!online          ? "Unavailable"
                        : editor.dirty() ? "Save"
+                       : dp::canRefresh(current) ? "Reapply"
                                         : "Saved",
-                       !online || !editor.dirty());
+                       !online || (!editor.dirty() && !dp::canRefresh(current)));
     }
     void edit(int field) {
         if (!online)
@@ -97,8 +99,19 @@ class Controls final : public tsl::Gui {
         render();
     }
     void saveProfile() {
-        if (!online || !editor.dirty())
+        if (!online)
             return;
+        if (!editor.dirty()) {
+            if (!dp::canRefresh(current)) {
+                message = "Reapply needs live mode and notifications";
+                return;
+            }
+            Result rc = serviceDispatchIn(&service, DockPerfCommand_RefreshMode, editor.draft.key);
+            message = R_SUCCEEDED(rc) ? "Mode requested again" : "Reapply unavailable";
+            if (R_SUCCEEDED(rc)) delivery->setValue("Waiting for sync");
+            last = 0;
+            return;
+        }
         Result rc;
         if (editor.draft.key.kind == DockPerfKey_Default) {
             DockPerfDefaults request{editor.draft, global.battery_min_pct};
@@ -120,9 +133,10 @@ class Controls final : public tsl::Gui {
         }
         editor.saved = verified;
         editor.draft = verified;
-        message = "Applied; settings queued for storage";
+        message = "Saved profile";
         last = 0;
         render();
+        if (current.flags & DockPerfStatus_Sync) delivery->setValue("Waiting for sync");
     }
     void toggleEnabled() {
         if (!online)
@@ -144,7 +158,11 @@ class Controls final : public tsl::Gui {
             uint32_t version;
             Result rc = dockperfConnect(&service, &version);
             if (R_FAILED(rc)) {
-                failure("Connect", rc);
+                if (rc == MAKERESULT(Module_Libnx, LibnxError_IncompatSysVer)) {
+                    message = "Update DockPerf NSO and reload kaiHEN";
+                    state = "Backend mismatch";
+                    disconnect();
+                } else failure("Connect", rc);
                 return;
             }
             online = true;
@@ -220,7 +238,7 @@ class Controls final : public tsl::Gui {
         disconnect();
     }
     tsl::elm::Element *createUI() override {
-        auto *frame = new tsl::elm::OverlayFrame("DockPerf", "Overlay / 3.2.2");
+        auto *frame = new tsl::elm::OverlayFrame("DockPerf", "Overlay / 3.3.2");
         auto *list = new tsl::elm::List();
         list->addItem(new tsl::elm::CustomDrawer([this](skin::R *r, s32 x, s32 y, s32 w, s32) {
                           skin::hero(r, x, y, w, title, state);
@@ -250,6 +268,7 @@ class Controls final : public tsl::Gui {
         bind(notify, [this] { edit(1); });
         save = add("Apply & save", skin::Tick);
         bind(save, [this] { saveProfile(); });
+        delivery = add("Live mode", skin::Pulse);
         auto *clockSettings=add("Clock selection",skin::Chip);
         bind(clockSettings,[this]{
             if(editor.dirty()){message="Apply mode settings before editing clocks";return;}

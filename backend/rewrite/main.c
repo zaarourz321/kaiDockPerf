@@ -119,7 +119,7 @@ static void serve(Handle stop) {
                     !(app.core.initial_flags & DockPerfStatus_NoOverride);
         bool poll = app.core.settings.options.poll;
         mutexUnlock(&app.lock);
-        if (live && (enabled || cmd.seq != last_sent_seq)) {
+        if (live && registration.module_version < 4 && (enabled || cmd.seq != last_sent_seq)) {
             DockPerfMailbox box;
             if (dp_transport_send(&transport, &registration, &cmd, &box, now, poll && enabled)) {
                 last_sent_seq = cmd.seq;
@@ -134,8 +134,7 @@ static void serve(Handle stop) {
                 }
                 mutexUnlock(&app.lock);
             }
-        } else
-            dp_transport_close(&transport);
+        }
         dp_transport_close(&transport);
         if (app.mounted) {
             mutexLock(&app.lock);
@@ -192,7 +191,7 @@ static void serve(Handle stop) {
     bool registered = app.core.registered;
     mutexUnlock(&app.lock);
     if (app.mounted && final_save) (void)dp_save(DP_CONFIG, &final_settings);
-    if (registered) {
+    if (registered && r.module_version < 4) {
         DockPerfMailbox box;
         (void)dp_transport_send(&transport, &r, &cmd, &box, milliseconds(), false);
     }

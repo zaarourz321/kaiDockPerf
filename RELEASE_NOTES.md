@@ -1,6 +1,8 @@
-# kaiDockPerf 3.3.1 — ZaarourZ fork
+# kaiDockPerf 3.3.2 — ZaarourZ fork
 
 A Switch 2 mode-control plugin with a graphical NRO and an UltraHand overlay. Based on **[kaiDockPerf by skyerday](https://github.com/skyerday/kaiDockPerf)**, with fork enhancements maintained by **[ZaarourZ](https://github.com/zaarourz321)**.
+
+**Prerelease.** The combined module supports FPS Monitor and fetches live mode changes from the DockPerf service. The updated overlay tracks each request and offers **Reapply**. Host tests passed. On-console validation is pending.
 
 ## Main features
 
@@ -15,11 +17,11 @@ A Switch 2 mode-control plugin with a graphical NRO and an UltraHand overlay. Ba
 
 ## Installation
 
-1. Download **kaiDockPerf-3.3.1-SD.zip** and extract it to the **SD root**. Merge the `kaihen` and `switch` folders.
+1. Close the game, back up your files and extract **kaiDockPerf-3.3.2-SD.zip** to the **SD root**. Merge the `kaihen` and `switch` folders.
 2. Start/restart kaiHEN and open DockPerf from hbmenu.
 3. Select **Module → Install DockPerf live module**, then set the desired game's module entry to **On**. Do not enable your kaiHEN/autoloader startup host. LayeredFS must be enabled.
 4. Restart the console, start kaiHEN and launch the selected game normally.
-5. Open **UltraHand → DockPerf**, enable **Mode control**, select a mode and choose **Apply & save**.
+5. Open **UltraHand → DockPerf**, enable **Mode control** and **Notifications**, select a mode and choose **Apply & save**. Return to the game. **Game queried mode** confirms a query for this request. The game's rendering response varies by title.
 
 For an upgrade, also install the module carried by the new NRO and fully relaunch the game. For unplugged play, enable **Battery boost**; adjust minimum charge in **NRO → Defaults**.
 
@@ -35,9 +37,9 @@ External control is the default. Managed-clock operation is pending console vali
 
 | Component | SD path |
 |---|---|
-| Backend v22 | `/kaihen/plugins/dockperf/dockperf.nso` |
-| Graphical NRO 3.3.0 | `/switch/dockperf-ui.nro` |
-| UltraHand overlay 3.3.0 | `/switch/.overlays/DockPerf.ovl` |
+| Backend v23 | `/kaihen/plugins/dockperf/dockperf.nso` |
+| Graphical NRO 3.3.2 with module v4 | `/switch/dockperf-ui.nro` |
+| UltraHand overlay 3.3.2 | `/switch/.overlays/DockPerf.ovl` |
 
 The NRO includes the game module. Requirements: working kaiHEN/hbmenu, LayeredFS and Switch 2-compatible UltraHand/nx-ovlloader for overlay use.
 

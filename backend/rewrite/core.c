@@ -16,12 +16,18 @@ static void capture_registered(DpCore *c,uint64_t program) {
     memcpy(c->capture.build_id,c->registration.build_id,16);
     c->capture.state=DockPerfCapture_Queued;
 }
+static void advance(DpCore *c) {
+    if (!++c->command.seq) ++c->command.seq; // zero means no acknowledgement
+    c->sync_flags = 0;
+}
 static void command(DpCore *c, uint8_t op, uint8_t perf, uint8_t notify) {
     if (c->command.report_op == op && c->command.report_perf == perf &&
         c->command.notify == notify && c->command.seq)
         return;
-    c->command = (DockPerfMailboxCommand){
-        .seq = c->command.seq + 1, .report_op = op, .report_perf = perf, .notify = notify};
+    advance(c);
+    c->command.report_op = op;
+    c->command.report_perf = perf;
+    c->command.notify = notify;
 }
 void dp_withdraw(DpCore *c) {
     command(c, 255, 255, 0);
@@ -47,10 +53,11 @@ static uint32_t hook_flags(const DpCore *c, const DockPerfProfile *p) {
     const DpOptions *o = &c->settings.options;
     // Matched v3 modules can install pass-through imports at launch and accept
     // a later UI selection. They do not spoof modes until commanded to do so.
-    if (c->registration.module_version == 3 && c->settings.global.enabled)
+    const bool sync = c->registered && c->registration.module_version == 4 && o->hook == 2;
+    if (sync || (c->registration.module_version == 3 && c->settings.global.enabled))
         return DockPerfModuleFlag_Hook | DockPerfModuleFlag_Spoof | DockPerfModuleFlag_SpoofOp |
                DockPerfModuleFlag_SpoofPerf | DockPerfModuleFlag_Inject | DockPerfModuleFlag_Live |
-               (o->poll ? DockPerfModuleFlag_Poll : 0);
+               ((sync || o->poll) ? DockPerfModuleFlag_Poll : 0);
     if (!c->settings.global.enabled || (!p->mode && !o->force) || !o->hook)
         return 0;
     uint32_t f = DockPerfModuleFlag_Hook;
@@ -112,7 +119,9 @@ void dp_decide(DpCore *c) {
         if (!o->perf)
             perf = 255;
     }
-    command(c, op, perf, g->enabled && p.notify && o->inject && hook_flags(c, &p));
+    // A running v4 module also needs a notification when returning to system mode.
+    bool sync = c->registered && c->registration.module_version == 4;
+    command(c, op, perf, (g->enabled || sync) && p.notify && o->inject && hook_flags(c, &p));
     uint32_t flags = c->settings.clock_control.owner ? 0 : DockPerfStatus_ExternalClocks;
     if (!g->enabled)
         flags |= DockPerfStatus_Disabled;
@@ -142,7 +151,8 @@ void dp_decide(DpCore *c) {
     if (c->hot)
         flags |= DockPerfStatus_Hot;
     if (c->registered) {
-        flags |= DockPerfStatus_Module | c->initial_flags;
+        flags |= DockPerfStatus_Module | c->initial_flags | c->sync_flags;
+        if (sync) flags |= DockPerfStatus_Sync;
         if (c->command.seq == c->initial_seq)
             flags |= DockPerfStatus_InitialCommand;
         if (c->command.notify)
@@ -334,20 +344,26 @@ DpError dp_dispatch(DpCore *c, uint32_t cmd, const void *input, size_t length, v
     }
     case DockPerfCommand_RefreshMode: {
         READ(DockPerfKey, k);
-        if (k.kind != 1 || memcmp(k.key, c->status.build_id, 16) || !c->registered ||
-            !c->command.notify || !(c->initial_flags & DockPerfStatus_Live) ||
+        bool matches = (k.kind == DockPerfKey_Build && nonzero(k.key) &&
+                        !memcmp(k.key, c->status.build_id, 16)) ||
+                       (k.kind == DockPerfKey_Program && c->status.program_id &&
+                        !memcmp(k.key, &c->status.program_id, 8));
+        if (!matches || !c->registered || c->sample.pid != c->registration.process_id ||
+            !c->command.notify || !(c->status.flags & DockPerfStatus_Live) ||
             !c->settings.global.enabled)
             return DpBadInput;
-        c->command.seq++;
+        advance(c);
+        dp_decide(c);
         return DpOk;
     }
     case DockPerfCommand_ModuleRegister: {
         READ(DockPerfModuleRegistration, r);
-        if (r.protocol != 1 || !r.process_id || !r.module_version || r.module_version > 3 ||
+        if (r.protocol != 1 || !r.process_id || !r.module_version || r.module_version > 4 ||
             r.mailbox_address < 0x1000 || (r.mailbox_address & 7) ||
             r.mailbox_address > UINT64_MAX - sizeof(DockPerfMailbox))
             return DpBadInput;
         c->registration = r;
+        c->sync_flags = 0;
         c->module_report = (DockPerfModuleReport){0};
         c->registered = true;
         c->registered_at = c->sample.time_ms;
@@ -399,6 +415,19 @@ DpError dp_dispatch(DpCore *c, uint32_t cmd, const void *input, size_t length, v
         c->module_report = r;
         dp_decide(c);
         return DpOk;
+    }
+    case DockPerfCommand_ModuleSync: {
+        READ(DockPerfModuleSync, ack);
+        if (!c->registered || c->registration.module_version != 4 ||
+            ack.process_id != c->registration.process_id)
+            return DpNotFound;
+        if (ack.received_seq == c->command.seq) {
+            c->sync_flags |= DockPerfStatus_Observed;
+            if (ack.read_seq == ack.received_seq) c->sync_flags |= DockPerfStatus_ModeRead;
+            if (ack.event_seq == ack.received_seq) c->sync_flags |= DockPerfStatus_EventSent;
+            c->status.flags |= c->sync_flags;
+        }
+        return reply(out, size, &c->command, sizeof(c->command));
     }
     case DockPerfCommand_ModulePoll: {
         READ(uint64_t, pid);

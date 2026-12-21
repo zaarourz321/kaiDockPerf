@@ -20,6 +20,7 @@ _Static_assert(sizeof(DockPerfStatus) == 48, "status");
 _Static_assert(offsetof(DockPerfStatus, flags) == 40, "status flags offset");
 _Static_assert(sizeof(DockPerfFocusStatus) == 64, "focus snapshot");
 _Static_assert(sizeof(DockPerfModuleRegistration) == 40, "registration");
+_Static_assert(sizeof(DockPerfModuleSync) == 24, "module sync");
 _Static_assert(sizeof(DockPerfModuleReply) == 20, "module reply");
 _Static_assert(sizeof(DockPerfModuleReport) == 64, "extended module report");
 _Static_assert(sizeof(DockPerfCaptureStatus) == 64, "capture status");

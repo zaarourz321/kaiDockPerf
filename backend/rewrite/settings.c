@@ -22,7 +22,7 @@ void dp_defaults(DpSettings *s) {
                                  .soc_resume_c = 65};
     s->defaults = (DockPerfProfile){
         .set_mask = DockPerfField_All, .notify = 1, .gpu_hz = 1007250000u, .mem_hz = 3200000000u};
-    // An explicit mode selection opts in. System mode never installs hooks.
+    // System mode passes through the actual mode until an explicit selection.
     s->options = (DpOptions){.hook = 2, .op = 1, .perf = 1, .inject = 1};
 }
 bool dp_global_valid(const DockPerfGlobal *g) {

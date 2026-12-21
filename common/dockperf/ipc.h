@@ -3,7 +3,7 @@
 #include <kaihen.h>
 #include <string.h>
 #include <switch.h>
-#define DOCKPERF_SUITE_VERSION 14
+#define DOCKPERF_SUITE_VERSION 23
 // One connection/handshake implementation is used by both frontends.
 static inline Result dockperfConnect(Service *out, uint32_t *version) {
     Service ro = {0}, hen = {0};

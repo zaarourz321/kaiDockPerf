@@ -16,7 +16,7 @@
 
 #include "live.h"
 #include "module_scan.h"
-#define MODULE_VERSION 3
+#define MODULE_VERSION 4
 #define MAX_CODE_MODULES 32
 #define ELF_JUMP_SLOT 1026
 #define ELF_GLOB_DAT 1025
@@ -43,7 +43,7 @@ extern void nnOeSetOperationModeChangedNotificationEnabled(bool enabled)
 extern void nnOeSetPerformanceModeChangedNotificationEnabled(bool enabled)
     __asm__("_ZN2nn2oe44SetPerformanceModeChangedNotificationEnabledEb") __attribute__((weak));
 
-// The backend writes the command through ro:dmnt and reads the rest. In .data, which RO reaches.
+// The combined module exchanges revisions with the plugin over its own session.
 __attribute__((visibility("hidden"), aligned(64))) DockPerfMailbox dockperfMailbox = {
     .magic = DOCKPERF_MAILBOX_MAGIC,
     .version = DOCKPERF_PROTOCOL_VERSION,
@@ -59,13 +59,17 @@ static u32 module_flags;
 static Service backend;     // open while polling
 static u64 process_id;
 static u64 last_poll_tick;
+static u32 queried_seq;
+static bool polling;
+static bool sync_ready;
+static bool sampler_failed;
 static uint64_t notification_cursor;
 
 //----------------------------------------------------------------------------- the hooks
 
 static DockPerfMailboxCommand read_command(void)
 {
-    // One 64-bit load: the backend writes the whole command.
+    // Read mode, notification state and revision as a single snapshot.
     u64 raw = __atomic_load_n((u64 *)&dockperfMailbox.command, __ATOMIC_ACQUIRE);
     DockPerfMailboxCommand command;
     memcpy(&command, &raw, sizeof(command));
@@ -77,23 +81,53 @@ static void count(int hook)
     __atomic_fetch_add(&dockperfMailbox.calls[hook], 1, __ATOMIC_RELAXED);
 }
 
-// With [test] mailbox = poll, fetch the command at most once a second, from whichever thread asks.
-static void poll_backend(void)
+// Normally the existing sampler owns this session. If the sampler could not
+// start, rate-limit the existing on-demand poll and serialize its callers.
+void dockperfSyncTick(void)
 {
-    if (!(module_flags & DockPerfModuleFlag_Poll) || !serviceIsActive(&backend))
+    if (!__atomic_load_n(&sync_ready, __ATOMIC_ACQUIRE))
+        return;
+    if (__atomic_test_and_set(&polling, __ATOMIC_ACQUIRE))
         return;
     const u64 now = armGetSystemTick();
-    u64 last = __atomic_load_n(&last_poll_tick, __ATOMIC_RELAXED);
-    if (now - last < armGetSystemTickFreq())
-        return;
-    if (!__atomic_compare_exchange_n(&last_poll_tick, &last, now, false, __ATOMIC_ACQ_REL, __ATOMIC_RELAXED))
-        return;
-    DockPerfMailboxCommand command;
-    if (R_SUCCEEDED(serviceDispatchInOut(&backend, DockPerfCommand_ModulePoll, process_id, command))) {
-        u64 raw;
-        memcpy(&raw, &command, sizeof(raw));
-        __atomic_store_n((u64 *)&dockperfMailbox.command, raw, __ATOMIC_RELEASE);
+    if (serviceIsActive(&backend) && now - last_poll_tick >= armGetSystemTickFreq() / 5) {
+        last_poll_tick = now;
+        const DockPerfMailboxCommand previous = read_command();
+        const DockPerfModuleSync ack = {
+            .process_id = process_id, .received_seq = previous.seq,
+            .read_seq = __atomic_load_n(&queried_seq, __ATOMIC_ACQUIRE),
+            .event_seq = __atomic_load_n(&dockperfMailbox.delivered_seq, __ATOMIC_ACQUIRE),
+        };
+        DockPerfMailboxCommand command;
+        Result rc = serviceDispatchInOut(&backend, DockPerfCommand_ModuleSync, ack, command);
+        if (rc == KERNELRESULT(ConnectionClosed) || rc == MAKERESULT(Module_Libnx, LibnxError_NotFound)) {
+            __atomic_store_n(&sync_ready, false, __ATOMIC_RELEASE);
+            serviceClose(&backend);
+            command = (DockPerfMailboxCommand){ .seq = previous.seq + 1, .report_op = 255,
+                .report_perf = 255, .notify = previous.notify };
+            rc = 0;
+        }
+        if (R_SUCCEEDED(rc) && command.seq != previous.seq) {
+            u64 raw;
+            memcpy(&raw, &command, sizeof(raw));
+            __atomic_store_n((u64 *)&dockperfMailbox.command, raw, __ATOMIC_RELEASE);
+        }
     }
+    __atomic_clear(&polling, __ATOMIC_RELEASE);
+}
+
+void dockperfSamplerFailed(void) {
+    __atomic_store_n(&sampler_failed, true, __ATOMIC_RELEASE);
+}
+
+static void poll_backend(void) {
+    if (__atomic_load_n(&sampler_failed, __ATOMIC_ACQUIRE)) dockperfSyncTick();
+}
+
+static DockPerfMailboxCommand mode_query(void) {
+    DockPerfMailboxCommand command = read_command();
+    __atomic_store_n(&queried_seq, command.seq, __ATOMIC_RELEASE);
+    return command;
 }
 
 static int reported(u8 value, int real, u32 flag)
@@ -110,7 +144,7 @@ static int hookGetOperationMode(void)
     poll_backend();
     const int real = nnOeGetOperationMode();
     __atomic_store_n(&dockperfMailbox.real_op, real, __ATOMIC_RELAXED);
-    return reported(read_command().report_op, real, DockPerfModuleFlag_SpoofOp);
+    return reported(mode_query().report_op, real, DockPerfModuleFlag_SpoofOp);
 }
 
 static int hookGetPerformanceMode(void)
@@ -119,7 +153,7 @@ static int hookGetPerformanceMode(void)
     poll_backend();
     const int real = nnOeGetPerformanceMode();
     __atomic_store_n(&dockperfMailbox.real_perf, real, __ATOMIC_RELAXED);
-    return reported(read_command().report_perf, real, DockPerfModuleFlag_SpoofPerf);
+    return reported(mode_query().report_perf, real, DockPerfModuleFlag_SpoofPerf);
 }
 
 static int hookApmGetPerformanceMode(void)
@@ -127,7 +161,7 @@ static int hookApmGetPerformanceMode(void)
     count(DockPerfHook_ApmGetPerformanceMode);
     poll_backend();
     const int real = nnApmGetPerformanceMode();
-    return reported(read_command().report_perf, real, DockPerfModuleFlag_SpoofPerf);
+    return reported(mode_query().report_perf, real, DockPerfModuleFlag_SpoofPerf);
 }
 
 // A new command adds OperationModeChanged and PerformanceModeChanged, once each, so that a game
@@ -553,12 +587,10 @@ __attribute__((visibility("hidden"))) void dockperfHookInit(void)
     };
     memcpy(&dockperfMailbox.command, &initial, sizeof(initial));
     notification_cursor = ((uint64_t)reply.seq << 2) | 3u;
-    dockperfMailbox.delivered_seq = reply.seq;
+    dockperfMailbox.delivered_seq = 0; // no change event was sent at startup
     module_flags = reply.flags;
 
-    // A disabled/system profile is a true no-op.  Close both sessions before
-    // returning so the attach module cannot leave an extra backend or RO
-    // session in the game process while Ultrahand is running.
+    // Close the plugin session if live changes are unavailable.
     if (!dockperf_session_enabled(&reply)) {
         serviceClose(&backend);
         return;
@@ -587,4 +619,6 @@ __attribute__((visibility("hidden"))) void dockperfHookInit(void)
     serviceDispatchIn(&backend, DockPerfCommand_ModuleReport, context.report);
     if (!(module_flags & DockPerfModuleFlag_Poll) || !(context.report.done_mask))
         serviceClose(&backend);
+    else
+        __atomic_store_n(&sync_ready, true, __ATOMIC_RELEASE);
 }
